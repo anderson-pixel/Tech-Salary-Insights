@@ -1,0 +1,49 @@
+Categoria,Métrica/Item,Valor
+Geral,Total de Participantes,"17.818",
+Salário por Senioridade,Estágio,1622,8
+Salário por Senioridade,Júnior,3987,43
+Salário por Senioridade,Pleno,8023,44
+Salário por Senioridade,Sênior,15510,34
+Salário por Senioridade,Outro,16339,29
+Modelo de Contrato,Média CLT,7540.05
+Modelo de Contrato,Média PJ,12062.54
+Linguagens de Programação,JavaScript,7823,97
+Linguagens de Programação,Java,9064,12
+Linguagens de Programação,C#,8987,88
+Linguagens de Programação,Python,8599,68
+Linguagens de Programação,TypeScript,8457,13
+Linguagens de Programação,PHP,7279,82
+Linguagens de Programação,Kotlin,10887,14
+Linguagens de Programação,Dart,7257,94
+Linguagens de Programação,SQL,6888,74
+Linguagens de Programação,Delphi,6451,91
+Linguagens de Programação,Go,14151,39
+
+posicao,estado,uf,media_salarial,participantes
+1,São Paulo,SP,8862.02,5640
+2,Minas Gerais,MG,8019.11,1879
+3,Paraná,PR,8191.91,1434
+4,Santa Catarina,SC,8625.49,1272
+5,Rio de Janeiro,RJ,8160.02,1238
+6,Rio Grande do Sul,RS,8482.43,1107
+7,Ceará,CE,7154.39,666
+8,Bahia,BA,6664.87,584
+9,Pernambuco,PE,6513.62,571
+10,Distrito Federal,DF,9736.14,488
+11,Goiás,GO,8251.52,488
+12,Espírito Santo,ES,7728.35,305
+13,Paraíba,PB,8128.82,300
+14,Rio Grande do Norte,RN,6748.43,244
+15,Amazonas,AM,9252.02,163
+16,Mato Grosso do Sul,MS,7469.82,163
+17,Maranhão,MA,7813.43,139
+18,Pará,PA,6393.86,136
+19,Sergipe,SE,6557.85,122
+20,Alagoas,AL,7405.89,111
+21,Mato Grosso,MT,7709.58,110
+22,Piauí,PI,5654.73,94
+23,Tocantins,TO,7143.35,84
+24,Rondônia,RO,5904.74,47
+25,Acre,AC,10905.21,21
+26,Amapá,AP,5409.59,11
+27,Roraima,RR,4682.32,11

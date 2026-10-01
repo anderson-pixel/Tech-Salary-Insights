@@ -1,0 +1,49 @@
+Categoria,Métrica/Item,Valor
+Geral,Total de Participantes,"12.510",
+Salário por Senioridade,Estágio,"R$ 1.743,40"
+Salário por Senioridade,Júnior,"R$ 4.154,21"
+Salário por Senioridade,Pleno,"R$ 7.840,74"
+Salário por Senioridade,Sênior,"R$ 15.635,35"
+Salário por Senioridade,Outro,"R$ 19.290,08"
+Modelo de Contrato,Média CLT,"R$ 8.886,72"
+Modelo de Contrato,Média PJ,"R$ 13.344,77"
+Linguagens de Programação,JavaScript,"R$ 8.896,38"
+Linguagens de Programação,Java,"R$ 10.735,79"
+Linguagens de Programação,C#,"R$ 10.195,72"
+Linguagens de Programação,Python,"R$ 9.506,39"
+Linguagens de Programação,TypeScript,"R$ 9.627,67"
+Linguagens de Programação,PHP,"R$ 8.540,63"
+Linguagens de Programação,Kotlin,"R$ 12.790,87"
+Linguagens de Programação,Dart,"R$ 8.894,25"
+Linguagens de Programação,SQL,"R$ 8.257,11"
+Linguagens de Programação,Delphi,"R$ 8.508,78"
+Linguagens de Programação,Go,"R$ 14.319,35"
+
+posicao,estado,uf,media_salarial,participantes
+1,São Paulo,SP,10338.70,4067
+2,Minas Gerais,MG,9246.95,1268
+3,Paraná,PR,9203.27,1011
+4,Santa Catarina,SC,9135.42,945
+5,Rio de Janeiro,RJ,9823.61,848
+6,Rio Grande do Sul,RS,9538.69,733
+7,Ceará,CE,8553.45,491
+8,Goiás,GO,9384.69,367
+9,Bahia,BA,8643.95,359
+10,Distrito Federal,DF,10752.63,351
+11,Pernambuco,PE,8276.96,340
+12,Espírito Santo,ES,9314.13,220
+13,Paraíba,PB,8503.05,195
+14,Rio Grande do Norte,RN,8833.82,168
+15,Mato Grosso do Sul,MS,8656.44,109
+16,Mato Grosso,MT,8567.16,105
+17,Pará,PA,8025.49,100
+18,Maranhão,MA,8584.71,95
+19,Amazonas,AM,8413.54,92
+20,Alagoas,AL,8911.61,90
+21,Sergipe,SE,8030.61,83
+22,Piauí,PI,7523.23,66
+23,Tocantins,TO,7927.76,55
+24,Rondônia,RO,9628.16,47
+25,Amapá,AP,5611.61,9
+26,Roraima,RR,5875.50,8
+27,Acre,AC,11357.64,7

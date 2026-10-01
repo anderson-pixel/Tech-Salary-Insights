@@ -1,0 +1,48 @@
+Categoria,Métrica/Item,Valor
+Geral,Total de Participantes,"11.441",
+Salário por Nível de Experiência,Estágio,1323.68
+Salário por Nível de Experiência,Júnior,2955.93
+Salário por Nível de Experiência,Pleno,5594.11
+Salário por Nível de Experiência,Sênior,10601.42
+Salário por Nível de Experiência,Outro,8745.12
+Modelo de Contratação,Média CLT,5285.4
+Modelo de Contratação,Média PJ,7684.27
+Linguagens de Programação,JavaScript,4875.76
+Linguagens de Programação,Java,6546.59
+Linguagens de Programação,PHP,4613.53
+Linguagens de Programação,C#,5986.3
+Linguagens de Programação,Python,5676.7
+Linguagens de Programação,Delphi,5444.29
+Linguagens de Programação,TypeScript,5480.48
+Linguagens de Programação,Ruby,7245.53
+Linguagens de Programação,Kotlin,7306.85
+Linguagens de Programação,Dart,4232.45
+
+posicao,estado,uf,media_salarial,participantes
+1,São Paulo,SP,6316.30,3996
+2,Minas Gerais,MG,4837.94,1169
+3,Santa Catarina,SC,5427.56,864
+4,Rio de Janeiro,RJ,5551.52,813
+5,Paraná,PR,5191.25,781
+6,Rio Grande do Sul,RS,4881.78,733
+7,Distrito Federal,DF,6185.65,378
+8,Ceará,CE,4423.12,375
+9,Pernambuco,PE,3995.74,318
+10,Bahia,BA,4223.44,287
+11,Goiás,GO,5095.62,247
+12,Paraíba,PB,4572.24,195
+13,Espírito Santo,ES,4494.57,170
+14,Rio Grande do Norte,RN,3497.29,159
+15,Amazonas,AM,4827.75,110
+16,Mato Grosso do Sul,MS,4280.82,107
+17,Mato Grosso,MT,5462.02,91
+18,Pará,PA,4829.99,88
+19,Sergipe,SE,3278.19,81
+20,Maranhão,MA,3719.15,64
+21,Alagoas,AL,3560.78,58
+22,Piauí,PI,3687.88,56
+23,Tocantins,TO,4345.70,42
+24,Rondônia,RO,3000.50,28
+25,Acre,AC,5250.42,12
+26,Roraima,RR,5143.36,7
+27,Amapá,AP,3250.25,4
