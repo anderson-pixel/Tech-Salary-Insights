@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 const SECTIONS = [
+  { id: 'sobre', label: 'Sobre' },
   { id: 'overview', label: 'Overview' },
   { id: 'evolution', label: 'Evolução' },
   { id: 'estados', label: 'Estados' },
@@ -8,7 +9,7 @@ const SECTIONS = [
 ]
 
 export function AppHeader() {
-  const [active, setActive] = useState('overview')
+  const [active, setActive] = useState('sobre')
 
   useEffect(() => {
     const elements = SECTIONS.map((section) => document.getElementById(section.id)).filter(
@@ -32,7 +33,7 @@ export function AppHeader() {
 
   return (
     <header className="app-header">
-      <a className="brand" href="#overview">
+      <a className="brand" href="#sobre">
         <span className="brand__mark" aria-hidden="true">
           ◧
         </span>

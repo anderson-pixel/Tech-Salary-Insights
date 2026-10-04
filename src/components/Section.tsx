@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 interface SectionProps {
   id: string
   index: string
-  title: string
+  title: ReactNode
   description?: ReactNode
   tools?: ReactNode
   children: ReactNode

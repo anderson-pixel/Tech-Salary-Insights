@@ -68,7 +68,7 @@ export function StatesSection() {
 
   if (!states.length) {
     return (
-      <Section id="estados" index="03 · Estados" title="Análise por estado">
+      <Section id="estados" index="04 · Estados" title="Análise por estado">
         <div className="empty-state">O CSV não possui bloco de estados.</div>
       </Section>
     )
@@ -81,9 +81,9 @@ export function StatesSection() {
   return (
     <Section
       id="estados"
-      index="03 · Estados"
+      index="04 · Estados"
       title="Análise geográfica por estado"
-      description="O mapa usa o gradiente azul → roxo para representar a magnitude do salário no ano em foco. Clique em um estado para acompanhar sua trajetória individual."
+      description="O mapa usa o gradiente azul escuro → azul claro para representar a magnitude do salário no ano em foco. Clique em um estado para acompanhar sua trajetória individual."
       tools={<YearSelector compact showSlider={false} />}
     >
       <div className="stack">

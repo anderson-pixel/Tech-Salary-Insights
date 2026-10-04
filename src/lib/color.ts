@@ -1,26 +1,31 @@
 export type Rgb = readonly [number, number, number]
 
 export const SEQUENTIAL_STOPS: readonly string[] = [
-  '#1D4ED8',
-  '#3B5BFB',
-  '#4F46E5',
-  '#6D3BF5',
-  '#8B5CF6',
-  '#A855F7',
-  '#C026D3',
+  '#0A1B3D',
+  '#0E2A5C',
+  '#12407F',
+  '#1757A8',
+  '#1F71CE',
+  '#2F8FE4',
+  '#54AAF0',
+  '#8FC8F8',
+  '#BFE0FD',
 ]
 
 export const SERIES_STOPS: readonly string[] = [
-  '#38BDF8',
-  '#3B82F6',
-  '#6366F1',
-  '#8B5CF6',
-  '#C026D3',
+  '#132B52',
+  '#1B3F7A',
+  '#2456A6',
+  '#2F6FCE',
+  '#4A93E8',
+  '#7BBBF6',
 ]
 
-export const NO_DATA_COLOR = '#1B2440'
-export const GRID_COLOR = 'rgba(148, 163, 214, 0.12)'
-export const AXIS_COLOR = '#7385AE'
+export const NEGATIVE_COLOR = '#0E2A5C'
+
+export const NO_DATA_COLOR = '#111820'
+export const GRID_COLOR = 'rgba(96, 165, 250, 0.12)'
+export const AXIS_COLOR = '#6E8FB8'
 
 const LIGHTNESS_OFFSETS = [0, 13, -11, 18, -5, 8, -17, 15]
 
@@ -159,6 +164,12 @@ export function normalizeToDomain(value: number, domain: NumericDomain, easing: 
 export function magnitudeColor(value: number | null, domain: NumericDomain, easing: 'linear' | 'sqrt' = 'linear'): string {
   if (value === null || !Number.isFinite(value)) return NO_DATA_COLOR
   return sequentialColor(normalizeToDomain(value, domain, easing))
+}
+
+export function readableTextColor(background: string): string {
+  const [r, g, b] = hexToRgb(background)
+  const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
+  return luminance > 0.32 ? '#04121F' : '#ffffff'
 }
 
 export function gradientCss(stops: readonly string[], angle = '90deg'): string {

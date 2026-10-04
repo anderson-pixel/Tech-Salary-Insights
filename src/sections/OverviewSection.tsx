@@ -68,7 +68,7 @@ export function OverviewSection() {
   return (
     <Section
       id="overview"
-      index="01 · Overview"
+      index="02 · Overview"
       title="Panorama geral da Evolution Tech"
       description="Todos os números abaixo são recalculados a partir dos CSVs do projeto a cada carregamento, no ano selecionado. Nada é fixo no código."
       tools={<YearSelector compact showSlider={false} />}
@@ -198,7 +198,7 @@ export function OverviewSection() {
             <Panel
               title={`Variação anual da média`}
               subtitle="Diferença percentual frente ao ano imediatamente anterior."
-              note="Barras em azul acinzentado representam variações negativas — o uso de vermelho/verde foi evitado para manter a identidade azul → roxo."
+              note="Barras em azul escuro representam variações negativas — o uso de vermelho/verde foi evitado para manter a identidade azul escuro → azul claro."
             >
               <YoYBarChart points={dataset.averagePoints} height={200} />
             </Panel>

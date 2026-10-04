@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { GRID_COLOR, AXIS_COLOR, sequentialColor } from '../../lib/color'
+import { GRID_COLOR, AXIS_COLOR, NEGATIVE_COLOR, sequentialColor } from '../../lib/color'
 import { formatPercent } from '../../lib/format'
 import { yearOverYear } from '../../lib/analysis'
 import type { SeriesPoint } from '../../lib/types'
@@ -47,7 +47,7 @@ export function YoYBarChart({ points, height = 220, accentFrom = 0 }: YoYBarChar
             tickFormatter={(value: number) => `${value.toFixed(0)}%`}
           />
           <Tooltip
-            cursor={{ fill: 'rgba(148,163,214,0.07)' }}
+            cursor={{ fill: 'rgba(96,165,250,0.08)' }}
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null
               const row = payload[0].payload as (typeof rows)[number]
@@ -70,7 +70,7 @@ export function YoYBarChart({ points, height = 220, accentFrom = 0 }: YoYBarChar
             {rows.map((row) => (
               <Cell
                 key={row.year}
-                fill={row.pct >= 0 ? sequentialColor(0.62 + Math.min(row.pct / 100, 0.35)) : '#2E3A5C'}
+                fill={row.pct >= 0 ? sequentialColor(0.62 + Math.min(row.pct / 100, 0.35)) : NEGATIVE_COLOR}
               />
             ))}
             <LabelList

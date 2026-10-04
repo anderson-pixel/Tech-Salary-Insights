@@ -301,7 +301,7 @@ for (const item of checks) {
 }
 console.log(`resultado: ${checks.length - failures}/${checks.length} conferidos`)
 
-console.log('\n=== PALETA (matiz esperado entre 185 e 325) ===')
+console.log('\n=== PALETA (matiz esperado entre 185 e 250) ===')
 let outOfPalette = 0
 const describe = (label, colors) => {
   const hues = colors.map(hueOf).filter((hue) => hue !== null)
@@ -311,7 +311,7 @@ const describe = (label, colors) => {
   }
   const min = Math.round(Math.min(...hues))
   const max = Math.round(Math.max(...hues))
-  const outside = hues.filter((hue) => hue < 185 || hue > 325)
+  const outside = hues.filter((hue) => hue < 185 || hue > 250)
   outOfPalette += outside.length
   console.log(`${label}: matiz ${min}–${max} · n=${hues.length} · fora da faixa: ${outside.length}`)
   for (const hue of outside) console.log(`   fora da faixa: matiz ${Math.round(hue)} em ${colors[hues.indexOf(hue)]}`)
@@ -319,7 +319,7 @@ const describe = (label, colors) => {
 describe('mapa     ', mapFills)
 describe('heatmap  ', heatCells)
 describe('séries   ', seriesStrokes)
-console.log(outOfPalette ? `ATENÇÃO: ${outOfPalette} cores fora da faixa azul→roxo` : 'OK    paleta azul→roxo consistente')
+console.log(outOfPalette ? `ATENÇÃO: ${outOfPalette} cores fora da faixa azul` : 'OK    paleta azul consistente')
 
 console.log('\n=== ESTRUTURA ===')
 console.log(`estados no mapa: ${mapStates} (esperado ${model.stateCount})`)

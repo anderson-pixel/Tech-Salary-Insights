@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { useDashboard } from '../state/DashboardContext'
 import { formatInteger } from '../lib/format'
 
+const CREDIT_URL = 'https://www.youtube.com/user/codigofontetv'
+
 export function AppFooter() {
   const { dataset } = useDashboard()
 
@@ -13,9 +15,22 @@ export function AppFooter() {
   const languageCount = dataset.language?.series.length ?? 0
   const seniorityCount = dataset.seniority?.series.length ?? 0
   const contractCount = dataset.contract?.series.length ?? 0
+  const completeStates = dataset.states.filter((state) => state.points.length === dataset.years.length).length
+  const participants = dataset.years.reduce((sum, value) => sum + (dataset.slices.get(value)?.participants ?? 0), 0)
 
   return (
     <footer className="footer">
+      <div>
+        <div className="footer__title">Créditos dos dados</div>
+        <p>
+          Os dados iniciais que deram origem aos CSVs deste projeto foram coletados por{' '}
+          <a className="footer__link" href={CREDIT_URL} target="_blank" rel="noopener noreferrer">
+            Código Fonte TV
+          </a>
+          . Agradecemos a cada pessoa que respondeu às pesquisas e a quem tratou e organizou os arquivos.
+        </p>
+      </div>
+
       <div>
         <div className="footer__title">Fonte</div>
         <ul>
@@ -44,18 +59,12 @@ export function AppFooter() {
           <li>
             {dataset.years.length} anos · {dataset.earliestYear}–{dataset.latestYear}
           </li>
-          <li>
-            {formatInteger(
-              dataset.years.reduce((sum, value) => sum + (dataset.slices.get(value)?.participants ?? 0), 0),
-            )}{' '}
-            participantes somados nos blocos “Geral”
-          </li>
+          <li>{formatInteger(participants)} participantes somados nos blocos “Geral”</li>
           <li>
             {seniorityCount} senioridades · {contractCount} modalidades · {languageCount} linguagens
           </li>
           <li>
-            {dataset.states.length} estados ({dataset.states.filter((state) => state.points.length === dataset.years.length).length}{' '}
-            com série completa)
+            {dataset.states.length} estados ({completeStates} com série completa)
           </li>
         </ul>
       </div>
@@ -63,7 +72,7 @@ export function AppFooter() {
       <div>
         <div className="footer__title">Paleta</div>
         <ul>
-          <li>Gradiente contínuo azul → roxo para toda representação de magnitude.</li>
+          <li>Gradiente contínuo azul escuro → azul claro para toda representação de magnitude.</li>
           <li>Variações da mesma paleta mantêm múltiplas séries distinguíveis.</li>
           <li>Variações negativas usam azul acinzentado, sem recorrer a vermelho ou verde.</li>
         </ul>

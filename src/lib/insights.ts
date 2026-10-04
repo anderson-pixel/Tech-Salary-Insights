@@ -1,7 +1,8 @@
-import { formatCurrency, formatInteger, formatPercent } from './format'
+import { formatCurrency, formatDecimal1, formatDeltaCurrency, formatInteger, formatPercent, pluralize } from './format'
 import { normalizeToDomain } from './color'
 import type { NumericDomain } from './color'
-import { growthRanking, periodChange, rankByYear, stateChange, statesForYear, valueAt, yearOverYear } from './analysis'
+import { growthRanking, periodChange, previousYear, rankByYear, stateChange, statesForYear, valueAt, yearOverYear } from './analysis'
+import type { PeriodChange } from './analysis'
 import type { Dataset, Dimension, Year } from './types'
 
 export type InsightTone = 'peak' | 'growth' | 'decline' | 'neutral'
@@ -21,6 +22,30 @@ const GROUP_CONTRACT = 'Contratação'
 const GROUP_LANGUAGES = 'Linguagens'
 const GROUP_STATES = 'Estados'
 
+interface GrowthLabels {
+  top: string
+  bottom: string
+  least: string
+}
+
+const SENIORITY_LABELS: GrowthLabels = {
+  top: 'é a faixa que mais cresce',
+  bottom: 'é a faixa que mais cai',
+  least: 'é a faixa que menos cresce',
+}
+
+const LANGUAGE_LABELS: GrowthLabels = {
+  top: 'é a linguagem que mais cresce',
+  bottom: 'é a linguagem que mais cai',
+  least: 'é a linguagem que menos cresce',
+}
+
+const STATE_LABELS: GrowthLabels = {
+  top: 'é o estado que mais cresce',
+  bottom: 'é o estado que mais cai',
+  least: 'é o estado que menos cresce',
+}
+
 function toneForGrowth(growthPct: number | null): InsightTone {
   if (growthPct === null) return 'neutral'
   if (growthPct > 0) return 'growth'
@@ -29,7 +54,7 @@ function toneForGrowth(growthPct: number | null): InsightTone {
 }
 
 function growthWord(growthPct: number | null): string {
-  if (growthPct === null) return 'variação não calculável'
+  if (growthPct === null) return 'sem dado comparável'
   if (growthPct > 0) return `alta de ${formatPercent(growthPct)}`
   if (growthPct < 0) return `queda de ${formatPercent(Math.abs(growthPct), false)}`
   return 'estabilidade'
@@ -41,68 +66,67 @@ function meanOf(values: number[]): number | null {
   return valid.reduce((sum, value) => sum + value, 0) / valid.length
 }
 
-function coverageInsight(dimension: Dimension, years: Year[], group: string): Insight | null {
-  if (years.length < 2) return null
-  const partial = dimension.series.filter((series) => series.points.length < years.length)
-  if (!partial.length) return null
-  const names = partial.map((series) => series.label)
-  const listed = names.length <= 4 ? names.join(', ') : `${names.slice(0, 4).join(', ')} e mais ${names.length - 4}`
-  return {
-    id: `coverage-${dimension.key}`,
-    group,
-    headline: `${partial.length} de ${dimension.series.length} ${pluralItem(dimension)} com série incompleta`,
-    detail: `${listed} não possuem registro em todos os anos de ${years[0]} a ${years[years.length - 1]}. A ausência é tratada como falta de dado, nunca como valor zero.`,
-    magnitude: Math.min(1, partial.length / Math.max(dimension.series.length, 1)),
-    tone: 'neutral',
-  }
+function itemForms(dimension: Dimension): [string, string] {
+  return dimension.key === 'language' ? ['linguagem', 'linguagens'] : ['categoria', 'categorias']
 }
 
-function pluralItem(dimension: Dimension): string {
-  return dimension.key === 'language' ? 'linguagens' : 'categorias'
+function listLabels(labels: string[], max = 4): string {
+  if (labels.length <= max) return labels.join(', ')
+  return `${labels.slice(0, max).join(', ')} e mais ${labels.length - max}`
+}
+
+function rankedIn(dimension: Dimension | undefined, year: Year) {
+  return rankByYear(dimension, year).filter((series) => valueAt(series.points, year) !== null)
 }
 
 function rankInsight(dimension: Dimension, year: Year, group: string, position: 'top' | 'bottom'): Insight | null {
-  const ranking = rankByYear(dimension, year).filter((series) => valueAt(series.points, year) !== null)
+  const ranking = rankedIn(dimension, year)
   if (!ranking.length) return null
   const series = position === 'top' ? ranking[0] : ranking[ranking.length - 1]
   const value = valueAt(series.points, year)
   if (value === null) return null
   const change = series.summary
-  const others = ranking.length
+  const [singular, plural] = itemForms(dimension)
   return {
     id: `${position}-${dimension.key}-${year}`,
     group,
-    headline: `${series.label} ${position === 'top' ? 'lidera' : 'registra o menor valor'} em ${year}`,
+    headline: position === 'top' ? `${series.label} tem a maior média em ${year}` : `${series.label} tem a menor média em ${year}`,
     detail:
       position === 'top'
-        ? `${formatCurrency(value)} de média entre ${others} ${pluralItem(dimension)} com dado em ${year}, ${growthWord(change.growthPct)} desde ${change.first.year}.`
+        ? `${formatCurrency(value)} de média entre ${pluralize(ranking.length, singular, plural)} com dado em ${year}, ${growthWord(change.growthPct)} desde ${change.first.year}.`
         : `${formatCurrency(value)} de média em ${year}, ${growthWord(change.growthPct)} desde ${change.first.year}.`,
     magnitude: position === 'top' ? 1 : 0.15,
-    tone: position === 'top' ? 'peak' : 'decline',
+    tone: position === 'top' ? 'peak' : 'neutral',
   }
 }
 
-function growthInsight(dimension: Dimension, years: Year[], group: string, position: 'top' | 'bottom'): Insight | null {
-  if (years.length < 2) return null
-  const ranking = growthRanking(dimension, years)
-  if (!ranking.length) return null
-  const entry = position === 'top' ? ranking[0] : ranking[ranking.length - 1]
-  if (!entry.change.growthPct) return null
+interface GrowthCandidate {
+  key: string
+  label: string
+  change: PeriodChange
+}
+
+function growthInsight(candidate: GrowthCandidate, dimensionKey: string, group: string, position: 'top' | 'bottom', labels: GrowthLabels): Insight | null {
+  const growthPct = candidate.change.growthPct
+  if (growthPct === null) return null
   const isTop = position === 'top'
-  const growthPct = entry.change.growthPct ?? 0
-  const stillGrows = growthPct > 0
-  const headline = isTop
-    ? `${entry.series.label} tem o maior crescimento do grupo`
-    : stillGrows
-      ? `${entry.series.label} tem o menor crescimento do grupo`
-      : `${entry.series.label} tem a maior queda do grupo`
   return {
-    id: `${position}-growth-${dimension.key}`,
+    id: `${position}-growth-${dimensionKey}`,
     group,
-    headline,
-    detail: `${growthWord(entry.change.growthPct)} entre ${entry.change.fromYear} e ${entry.change.toYear} — de ${formatCurrency(entry.change.fromValue)} para ${formatCurrency(entry.change.toValue)}.`,
-    magnitude: isTop ? 1 : stillGrows ? 0.35 : 0.1,
-    tone: isTop ? 'growth' : stillGrows ? 'neutral' : 'decline',
+    headline: isTop ? `${candidate.label} ${labels.top}` : `${candidate.label} ${growthPct < 0 ? labels.bottom : labels.least}`,
+    detail: `${growthWord(growthPct)} entre ${candidate.change.fromYear} e ${candidate.change.toYear}: ${formatCurrency(candidate.change.fromValue)} → ${formatCurrency(candidate.change.toValue)}.`,
+    magnitude: isTop ? 1 : growthPct < 0 ? 0.1 : 0.3,
+    tone: toneForGrowth(growthPct),
+  }
+}
+
+function growthExtremes(ranking: GrowthCandidate[], dimensionKey: string, group: string, labels: GrowthLabels) {
+  if (!ranking.length) return { best: null as Insight | null, worst: null as Insight | null }
+  const last = ranking[ranking.length - 1]
+  const distinct = ranking.length > 1 && ranking[0].key !== last.key
+  return {
+    best: growthInsight(ranking[0], dimensionKey, group, 'top', labels),
+    worst: distinct ? growthInsight(last, dimensionKey, group, 'bottom', labels) : null,
   }
 }
 
@@ -114,12 +138,12 @@ function generalInsights(dataset: Dataset): Insight[] {
   if (points.length < 2) return insights
 
   const total = periodChange(points, first, last)
-  if (total.growthPct !== null) {
+  if (total.growthPct !== null && total.delta !== null && total.spanYears > 0) {
     insights.push({
       id: 'general-total-growth',
       group: GROUP_GENERAL,
-      headline: `Média ponderada cresce ${formatPercent(total.growthPct)} no período`,
-      detail: `De ${formatCurrency(total.fromValue)} em ${total.fromYear} para ${formatCurrency(total.toValue)} em ${total.toYear} — ${formatCurrency(total.delta)} de diferença absoluta (${total.spanYears} anos).`,
+      headline: `Média geral ${total.growthPct >= 0 ? 'sobe' : 'cai'} ${formatPercent(Math.abs(total.growthPct), false)} no período`,
+      detail: `De ${formatCurrency(total.fromValue)} em ${total.fromYear} para ${formatCurrency(total.toValue)} em ${total.toYear} — ${formatDeltaCurrency(total.delta)} em ${pluralize(total.spanYears, 'ano', 'anos')}, ou ${formatCurrency(total.delta / total.spanYears)} por ano.`,
       magnitude: 1,
       tone: toneForGrowth(total.growthPct),
     })
@@ -128,8 +152,8 @@ function generalInsights(dataset: Dataset): Insight[] {
     insights.push({
       id: 'general-cagr',
       group: GROUP_GENERAL,
-      headline: `Crescimento médio anual de ${formatPercent(total.cagrPct, false)} ao ano`,
-      detail: `Taxa composta entre ${total.fromYear} e ${total.toYear}, calculada sobre a média salarial ponderada pelos participantes de cada estado.`,
+      headline: `Ritmo médio de ${formatPercent(Math.abs(total.cagrPct), false)} ao ano`,
+      detail: `Taxa composta entre ${total.fromYear} e ${total.toYear}: o valor que, repetido a cada ano, levaria a média de ${formatCurrency(total.fromValue)} a ${formatCurrency(total.toValue)}.`,
       magnitude: 0.8,
       tone: toneForGrowth(total.cagrPct),
     })
@@ -137,37 +161,47 @@ function generalInsights(dataset: Dataset): Insight[] {
 
   const yoy = yearOverYear(points)
   if (yoy.length) {
-    const best = [...yoy].sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0))[0]
-    const worst = [...yoy].sort((a, b) => (a.pct ?? 0) - (b.pct ?? 0))[0]
+    const sorted = [...yoy].sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0))
+    const best = sorted[0]
+    const worst = sorted[sorted.length - 1]
+    const positive = yoy.filter((item) => (item.pct ?? 0) > 0).length
+    const span = `${yoy[0].previousYear}–${yoy[yoy.length - 1].year}`
+
     if (best && best.pct !== null) {
       insights.push({
         id: 'general-best-year',
         group: GROUP_GENERAL,
-        headline: `Maior avanço anual em ${best.year}: ${formatPercent(best.pct)}`,
-        detail: `A média passou de ${formatCurrency(best.value - best.delta)} em ${best.previousYear} para ${formatCurrency(best.value)} em ${best.year}.`,
+        headline: `Maior salto em ${best.year}: ${formatPercent(best.pct)}`,
+        detail: `${formatCurrency(best.value - best.delta)} em ${best.previousYear} → ${formatCurrency(best.value)} em ${best.year}, ${formatDeltaCurrency(best.delta)}.`,
         magnitude: 0.9,
-        tone: 'growth',
+        tone: toneForGrowth(best.pct),
       })
     }
     if (worst && worst.pct !== null && worst.pct < 0) {
       insights.push({
         id: 'general-worst-year',
         group: GROUP_GENERAL,
-        headline: `Maior recuo anual em ${worst.year}: ${formatPercent(worst.pct)}`,
-        detail: `A média saiu de ${formatCurrency(worst.value - worst.delta)} em ${worst.previousYear} para ${formatCurrency(worst.value)} em ${worst.year}.`,
+        headline: `Maior recuo em ${worst.year}: ${formatPercent(worst.pct)}`,
+        detail: `${formatCurrency(worst.value - worst.delta)} em ${worst.previousYear} → ${formatCurrency(worst.value)} em ${worst.year}, ${formatDeltaCurrency(worst.delta)}.`,
         magnitude: 0.85,
         tone: 'decline',
       })
-    } else if (worst && worst.pct !== null) {
-      insights.push({
-        id: 'general-no-dip',
-        group: GROUP_GENERAL,
-        headline: 'Nenhum ano registra queda na média geral',
-        detail: `Todos os ${yoy.length} variações anuais calculadas entre ${yoy[0].previousYear} e ${yoy[yoy.length - 1].year} são positivas. O menor avanço foi de ${formatPercent(worst.pct)} em ${worst.year}.`,
-        magnitude: 0.6,
-        tone: 'growth',
-      })
     }
+
+    insights.push({
+      id: 'general-positive-steps',
+      group: GROUP_GENERAL,
+      headline:
+        positive === yoy.length
+          ? `Todos os ${yoy.length} anos fecham em alta`
+          : `${yoy.length - positive} de ${yoy.length} anos fecham em queda`,
+      detail:
+        positive === yoy.length
+          ? `Nenhuma variação anual em ${span} foi negativa. O menor avanço foi de ${formatPercent(worst?.pct ?? null)} em ${worst?.year}.`
+          : `A média avançou em ${pluralize(positive, 'ano', 'anos')} e recuou em ${pluralize(yoy.length - positive, 'ano', 'anos')} dentro de ${span}.`,
+      magnitude: 0.6,
+      tone: positive === yoy.length ? 'growth' : 'neutral',
+    })
 
     const midpoint = Math.ceil(yoy.length / 2)
     const early = meanOf(yoy.slice(0, midpoint).map((item) => item.pct ?? Number.NaN))
@@ -177,10 +211,8 @@ function generalInsights(dataset: Dataset): Insight[] {
       insights.push({
         id: 'general-acceleration',
         group: GROUP_GENERAL,
-        headline: accelerating
-          ? `Crescimento acelera na segunda metade do período`
-          : `Crescimento desacelera na segunda metade do período`,
-        detail: `Variação média de ${formatPercent(early)} entre ${yoy[0].previousYear}–${yoy[midpoint - 1].year} contra ${formatPercent(late)} entre ${yoy[midpoint].previousYear}–${yoy[yoy.length - 1].year}.`,
+        headline: accelerating ? 'O crescimento acelera na segunda metade' : 'O crescimento desacelera na segunda metade',
+        detail: `Variação média de ${formatPercent(early)} em ${yoy[0].previousYear}–${yoy[midpoint - 1].year} contra ${formatPercent(late)} em ${yoy[midpoint].previousYear}–${yoy[yoy.length - 1].year} — ${formatPercent(Math.abs(late - early), false)} p.p. de diferença.`,
         magnitude: 0.7,
         tone: accelerating ? 'growth' : 'neutral',
       })
@@ -198,18 +230,18 @@ function generalInsights(dataset: Dataset): Insight[] {
     insights.push({
       id: 'general-participants',
       group: GROUP_GENERAL,
-      headline: `Base de respondentes entre ${formatInteger(pFirst.value)} e ${formatInteger(peak.value)}`,
-      detail: `${formatInteger(pFirst.value)} em ${pFirst.year} e ${formatInteger(pLast.value)} em ${pLast.year} (${growthWord(pct)}). O pico da série é ${formatInteger(peak.value)} em ${peak.year}.`,
+      headline: pct === null ? 'Base de respondentes ano a ano' : `Respostas ${pct >= 0 ? 'crescem' : 'recuam'} ${formatPercent(Math.abs(pct), false)}`,
+      detail: `De ${formatInteger(pFirst.value)} em ${pFirst.year} para ${formatInteger(pLast.value)} em ${pLast.year}. O pico da série é ${formatInteger(peak.value)} em ${peak.year}.`,
       magnitude: 0.5,
-      tone: 'neutral',
+      tone: toneForGrowth(pct),
     })
   }
 
   insights.push({
     id: 'general-basis',
     group: GROUP_GENERAL,
-    headline: 'Média geral é derivada, não declarada no CSV',
-    detail: `Nenhum bloco do CSV traz a média geral. O valor exibido é a média de ${dataset.states.length} estados ponderada pelos participantes de cada estado, no ano selecionado.`,
+    headline: 'A média geral é calculada, não vem pronta no CSV',
+    detail: `Ela é a média das ${dataset.states.length} médias estaduais, ponderada pelos participantes de cada estado no ano. O peso de cada estado muda o resultado.`,
     magnitude: 0.3,
     tone: 'neutral',
   })
@@ -219,74 +251,97 @@ function generalInsights(dataset: Dataset): Insight[] {
 
 function seniorityInsights(dataset: Dataset): Insight[] {
   const dimension = dataset.seniority
-  if (!dimension) return []
+  if (!dimension || dataset.years.length < 2) return []
   const insights: Insight[] = []
   const year = dataset.latestYear
-  const ranking = rankByYear(dimension, year).filter((series) => valueAt(series.points, year) !== null)
 
   const top = rankInsight(dimension, year, GROUP_SENIORITY, 'top')
   if (top) insights.push(top)
   const bottom = rankInsight(dimension, year, GROUP_SENIORITY, 'bottom')
   if (bottom) insights.push(bottom)
-  const best = growthInsight(dimension, dataset.years, GROUP_SENIORITY, 'top')
-  if (best) insights.push(best)
-  const worst = growthInsight(dimension, dataset.years, GROUP_SENIORITY, 'bottom')
-  if (worst && (worst.detail.includes('queda') || worst.detail.includes('estabilidade') || worst.tone === 'decline' || worst.tone === 'neutral')) {
-    insights.push(worst)
+
+  const ranking = growthRanking(dimension, dataset.years)
+  const extremes = growthExtremes(
+    ranking.map((entry) => ({ key: entry.series.key, label: entry.series.label, change: entry.change })),
+    dimension.key,
+    GROUP_SENIORITY,
+    SENIORITY_LABELS,
+  )
+  if (extremes.best) insights.push(extremes.best)
+  if (extremes.worst) insights.push(extremes.worst)
+
+  const absolute = dimension.series
+    .map((series) => ({ series, change: periodChange(series.points, dataset.earliestYear, dataset.latestYear) }))
+    .filter((entry) => entry.change.delta !== null && entry.change.growthPct !== null)
+  const topAbsolute = [...absolute].sort((a, b) => (b.change.delta ?? 0) - (a.change.delta ?? 0))[0]
+  if (topAbsolute && topAbsolute.change.delta !== null) {
+    const bestSeries = ranking[0]?.series
+    const alsoRelative = bestSeries?.key === topAbsolute.series.key
+    insights.push({
+      id: 'seniority-absolute-gain',
+      group: GROUP_SENIORITY,
+      headline: `Maior ganho em reais: ${formatDeltaCurrency(topAbsolute.change.delta)} (${topAbsolute.series.label})`,
+      detail: alsoRelative
+        ? `De ${formatCurrency(topAbsolute.change.fromValue)} para ${formatCurrency(topAbsolute.change.toValue)} entre ${topAbsolute.change.fromYear} e ${topAbsolute.change.toYear} — ${formatPercent(topAbsolute.change.growthPct, false)}. Lidera nas duas leituras: valor absoluto e percentual.`
+        : `De ${formatCurrency(topAbsolute.change.fromValue)} para ${formatCurrency(topAbsolute.change.toValue)} entre ${topAbsolute.change.fromYear} e ${topAbsolute.change.toYear} — ${formatPercent(topAbsolute.change.growthPct, false)}. Em percentual, quem mais cresce é ${bestSeries?.label ?? '—'}, a partir de uma base menor.`,
+      magnitude: 0.85,
+      tone: toneForGrowth(topAbsolute.change.growthPct),
+    })
   }
 
-  if (ranking.length >= 2) {
-    const leader = ranking[0]
-    const base = ranking[ranking.length - 1]
-    const topValue = valueAt(leader.points, year)
+  const rankingByValue = rankedIn(dimension, year)
+  if (rankingByValue.length >= 2) {
+    const leader = rankingByValue[0]
+    const base = rankingByValue[rankingByValue.length - 1]
+    const leaderValue = valueAt(leader.points, year)
     const baseValue = valueAt(base.points, year)
-    if (topValue && baseValue && baseValue > 0) {
-      const ratio = topValue / baseValue
-      const previousYearValue = valueAt(base.points, year - 1)
-      const ratioNow = previousYearValue && previousYearValue > 0 ? topValue / previousYearValue : null
+    if (leaderValue !== null && baseValue !== null && baseValue > 0) {
+      const ratio = leaderValue / baseValue
+      const before = previousYear(dataset.years, year)
+      const leaderBefore = before === null ? null : valueAt(leader.points, before)
+      const baseBefore = before === null ? null : valueAt(base.points, before)
+      const ratioBefore = leaderBefore !== null && baseBefore !== null && baseBefore > 0 ? leaderBefore / baseBefore : null
+      const direction = ratioBefore === null || ratio === ratioBefore ? 'fica em' : ratio > ratioBefore ? 'sobe para' : 'cai para'
       insights.push({
         id: 'seniority-ratio',
         group: GROUP_SENIORITY,
-        headline: `Razão entre ${leader.label} e ${base.label} ${ratioNow === null ? 'fica em' : ratio >= ratioNow ? 'chega a' : 'cai para'} ${ratio.toFixed(1)}× em ${year}`,
-        detail: `${formatCurrency(topValue)} contra ${formatCurrency(baseValue)}.${ratioNow ? ` Um ano antes a razão era de ${ratioNow.toFixed(1)}×.` : ''}`,
+        headline: `A distância entre ${leader.label} e ${base.label} ${direction} ${formatDecimal1(ratio)}×`,
+        detail: `${formatCurrency(leaderValue)} contra ${formatCurrency(baseValue)} em ${year}.${ratioBefore !== null ? ` Em ${before} a mesma razão era de ${formatDecimal1(ratioBefore)}×.` : ''}`,
         magnitude: Math.min(1, ratio / 8),
         tone: 'peak',
       })
     }
   }
 
-  const coverage = coverageInsight(dimension, dataset.years, GROUP_SENIORITY)
-  if (coverage) insights.push(coverage)
   return insights
 }
 
 function contractInsights(dataset: Dataset): Insight[] {
   const dimension = dataset.contract
-  if (!dimension || dimension.series.length < 2) return []
-  const insights: Insight[] = []
+  if (!dimension || dataset.years.length < 2) return []
   const year = dataset.latestYear
-  const ranking = rankByYear(dimension, year).filter((series) => valueAt(series.points, year) !== null)
-  if (ranking.length < 2) return insights
+  const ranking = rankedIn(dimension, year)
+  if (ranking.length < 2) return []
 
+  const insights: Insight[] = []
   const [highest, lowest] = [ranking[0], ranking[ranking.length - 1]]
   const highValue = valueAt(highest.points, year)
   const lowValue = valueAt(lowest.points, year)
-  if (highValue !== null && lowValue !== null) {
-    const diff = highValue - lowValue
-    const diffPct = lowValue > 0 ? (diff / lowValue) * 100 : null
-    insights.push({
-      id: 'contract-gap',
-      group: GROUP_CONTRACT,
-      headline: `${highest.label} supera ${lowest.label} em ${formatCurrency(diff)} em ${year}`,
-      detail: `${formatCurrency(highValue)} contra ${formatCurrency(lowValue)}${diffPct !== null ? ` — ${formatPercent(diffPct, false)} acima` : ''}.`,
-      magnitude: Math.min(1, diffPct ? diffPct / 80 : 0.5),
-      tone: 'peak',
-    })
-  }
+  if (highValue === null || lowValue === null) return insights
 
-  const first = dataset.earliestYear
-  const highChange = periodChange(highest.points, first, year)
-  const lowChange = periodChange(lowest.points, first, year)
+  const diff = highValue - lowValue
+  const diffPct = lowValue > 0 ? (diff / lowValue) * 100 : null
+  insights.push({
+    id: 'contract-gap',
+    group: GROUP_CONTRACT,
+    headline: `${highest.label} acima de ${lowest.label} em ${formatCurrency(Math.abs(diff))}`,
+    detail: `Em ${year}: ${formatCurrency(highValue)} contra ${formatCurrency(lowValue)}${diffPct !== null ? ` — ${formatPercent(Math.abs(diffPct), false)} de vantagem` : ''}.`,
+    magnitude: Math.min(1, diffPct ? Math.abs(diffPct) / 80 : 0.5),
+    tone: 'peak',
+  })
+
+  const highChange = periodChange(highest.points, dataset.earliestYear, year)
+  const lowChange = periodChange(lowest.points, dataset.earliestYear, year)
   if (highChange.growthPct !== null && lowChange.growthPct !== null) {
     const spread = highChange.growthPct - lowChange.growthPct
     insights.push({
@@ -299,17 +354,23 @@ function contractInsights(dataset: Dataset): Insight[] {
     })
   }
 
-  const gapSeries = ranking.map((series) => series.points)
-  if (gapSeries.length === 2) {
-    const firstGap = Math.abs((gapSeries[0][0]?.value ?? 0) - (gapSeries[1][0]?.value ?? 0))
-    const lastGap = Math.abs((gapSeries[0][gapSeries[0].length - 1]?.value ?? 0) - (gapSeries[1][gapSeries[1].length - 1]?.value ?? 0))
+  const premiumAt = (at: Year): number | null => {
+    const high = valueAt(highest.points, at)
+    const low = valueAt(lowest.points, at)
+    if (high === null || low === null || low <= 0) return null
+    return ((high - low) / low) * 100
+  }
+  const premiumFirst = premiumAt(dataset.earliestYear)
+  const premiumLast = premiumAt(year)
+  if (premiumFirst !== null && premiumLast !== null) {
+    const widening = premiumLast > premiumFirst
     insights.push({
-      id: 'contract-gap-evolution',
+      id: 'contract-premium-evolution',
       group: GROUP_CONTRACT,
-      headline: `A diferença absoluta entre as modalidades ${lastGap > firstGap ? 'aumenta' : 'diminui'}`,
-      detail: `De ${formatCurrency(firstGap)} em ${dataset.earliestYear} para ${formatCurrency(lastGap)} em ${dataset.latestYear}.`,
+      headline: `A vantagem percentual de ${highest.label} sobre ${lowest.label} ${widening ? 'se amplia' : 'se reduz'}`,
+      detail: `De ${formatPercent(premiumFirst, false)} em ${dataset.earliestYear} para ${formatPercent(premiumLast, false)} em ${year} — ${formatPercent(Math.abs(premiumLast - premiumFirst), false)} p.p.`,
       magnitude: 0.65,
-      tone: lastGap > firstGap ? 'growth' : 'decline',
+      tone: widening ? 'growth' : 'neutral',
     })
   }
 
@@ -321,53 +382,43 @@ function languageInsights(dataset: Dataset): Insight[] {
   if (!dimension) return []
   const insights: Insight[] = []
   const year = dataset.latestYear
+
   const top = rankInsight(dimension, year, GROUP_LANGUAGES, 'top')
   if (top) insights.push(top)
-  const best = growthInsight(dimension, dataset.years, GROUP_LANGUAGES, 'top')
-  if (best) insights.push(best)
+  const bottom = rankInsight(dimension, year, GROUP_LANGUAGES, 'bottom')
+  if (bottom) insights.push(bottom)
 
   if (dataset.years.length >= 2) {
-    const ranking = growthRanking(dimension, dataset.years)
-    const worst = ranking[ranking.length - 1]
-    if (worst && worst.change.growthPct !== null && worst.change.growthPct < 0) {
-      insights.push({
-        id: 'language-worst-growth',
-        group: GROUP_LANGUAGES,
-        headline: `${worst.series.label} é a linguagem com maior queda`,
-        detail: `${growthWord(worst.change.growthPct)} entre ${worst.change.fromYear} e ${worst.change.toYear} — de ${formatCurrency(worst.change.fromValue)} para ${formatCurrency(worst.change.toValue)}.`,
-        magnitude: 0.1,
-        tone: 'decline',
-      })
-    }
+    const candidates = growthRanking(dimension, dataset.years).map((entry) => ({
+      key: entry.series.key,
+      label: entry.series.label,
+      change: entry.change,
+    }))
+    const extremes = growthExtremes(candidates, dimension.key, GROUP_LANGUAGES, LANGUAGE_LABELS)
+    if (extremes.best) insights.push(extremes.best)
+    if (extremes.worst && extremes.worst.tone === 'decline') insights.push(extremes.worst)
+  }
 
-    const newcomers = dimension.series.filter((series) => series.summary.first.year > dataset.earliestYear)
-    if (newcomers.length) {
-      const listed = newcomers.map((series) => `${series.label} (a partir de ${series.summary.first.year})`).join(', ')
-      insights.push({
-        id: 'language-newcomers',
-        group: GROUP_LANGUAGES,
-        headline: `${newcomers.length} ${pluralItem(dimension)} aparecem depois de ${dataset.earliestYear}`,
-        detail: `${listed}. Antes disso não há registro no CSV.`,
-        magnitude: 0.4,
-        tone: 'neutral',
-      })
+  const average = dataset.averageByYear.get(year) ?? null
+  if (average !== null) {
+    const entries: { label: string; value: number }[] = []
+    for (const series of dimension.series) {
+      const value = valueAt(series.points, year)
+      if (value !== null) entries.push({ label: series.label, value })
     }
-
-    const absent = dimension.series.filter((series) => !series.values.has(dataset.latestYear))
-    if (absent.length) {
+    const above = entries.filter((entry) => entry.value > average).sort((a, b) => b.value - a.value)
+    if (entries.length) {
       insights.push({
-        id: 'language-absent-latest',
+        id: 'language-vs-average',
         group: GROUP_LANGUAGES,
-        headline: `${absent.length} ${pluralItem(dimension)} sem registro em ${dataset.latestYear}`,
-        detail: `${absent.map((series) => series.label).join(', ')} — último registro em ${absent.map((series) => series.summary.last.year).join(', ')}.`,
-        magnitude: 0.35,
+        headline: `${above.length} de ${entries.length} linguagens pagam acima da média geral`,
+        detail: `Referência de ${formatCurrency(average)} em ${year} — média dos estados, não das linguagens. Acima dela: ${listLabels(above.map((entry) => entry.label))}.`,
+        magnitude: Math.min(1, above.length / entries.length),
         tone: 'neutral',
       })
     }
   }
 
-  const coverage = coverageInsight(dimension, dataset.years, GROUP_LANGUAGES)
-  if (coverage) insights.push(coverage)
   return insights
 }
 
@@ -378,13 +429,18 @@ function stateInsights(dataset: Dataset): Insight[] {
   if (!ranking.length) return insights
 
   const leader = ranking[0]
-  const leaderValue = leader.values.get(year)?.salary ?? null
+  const leaderPoint = leader.values.get(year) ?? null
+  const leaderValue = leaderPoint?.salary ?? null
   if (leaderValue !== null) {
+    const leaderParticipants = leaderPoint?.participants ?? 0
+    const yearParticipants = dataset.states.reduce((sum, state) => sum + (state.values.get(year)?.participants ?? 0), 0)
+    const share = yearParticipants > 0 ? (leaderParticipants / yearParticipants) * 100 : null
+    const thinBase = share !== null && share < 5
     insights.push({
       id: 'state-leader',
       group: GROUP_STATES,
-      headline: `${leader.name} (${leader.uf}) tem a maior média em ${year}`,
-      detail: `${formatCurrency(leaderValue)} com ${formatInteger(leader.values.get(year)?.participants ?? 0)} participantes. ${growthWord(leader.summary.growthPct)} desde ${leader.summary.first.year}.`,
+      headline: `${leader.name} (${leader.uf}) lidera o mapa em ${year}`,
+      detail: `${formatCurrency(leaderValue)} de média com ${formatInteger(leaderParticipants)} participantes — ${growthWord(leader.summary.growthPct)} desde ${leader.summary.first.year}.${thinBase ? ` Base enxuta: ${formatPercent(share, false)} das respostas de ${year}, então a média oscila mais entre anos.` : ''}`,
       magnitude: 1,
       tone: 'peak',
     })
@@ -397,64 +453,45 @@ function stateInsights(dataset: Dataset): Insight[] {
     insights.push({
       id: 'state-dispersion',
       group: GROUP_STATES,
-      headline: `Maior e menor média estadual distam ${ratio.toFixed(1)}× em ${year}`,
-      detail: `${leader.name} com ${formatCurrency(leaderValue)} e ${lowest.name} com ${formatCurrency(lowestValue)} — ${formatCurrency(leaderValue - lowestValue)} de diferença.`,
+      headline: `A maior média estadual é ${formatDecimal1(ratio)}× a menor`,
+      detail: `${leader.name} com ${formatCurrency(leaderValue)} e ${lowest.name} com ${formatCurrency(lowestValue)} em ${year} — ${formatCurrency(leaderValue - lowestValue)} de distância.`,
       magnitude: Math.min(1, ratio / 6),
       tone: 'neutral',
     })
   }
 
-  if (dataset.years.length >= 2) {
-    const changes = dataset.states
-      .map((state) => ({ state, change: stateChange(state, dataset.years) }))
+  if (dataset.years.length < 2) return insights
+
+  const extremes = growthExtremes(
+    dataset.states
+      .map((state) => ({ key: state.uf, label: state.name, change: stateChange(state, dataset.years) }))
       .filter((entry) => entry.change.growthPct !== null)
-    const best = [...changes].sort((a, b) => (b.change.growthPct ?? 0) - (a.change.growthPct ?? 0))[0]
-    const worst = [...changes].sort((a, b) => (a.change.growthPct ?? 0) - (b.change.growthPct ?? 0))[0]
-    if (best && best.change.growthPct !== null) {
-      insights.push({
-        id: 'state-best-growth',
-        group: GROUP_STATES,
-        headline: `${best.state.name} tem o maior crescimento estadual`,
-        detail: `${growthWord(best.change.growthPct)} entre ${best.change.fromYear} e ${best.change.toYear} — de ${formatCurrency(best.change.fromValue)} para ${formatCurrency(best.change.toValue)}.`,
-        magnitude: 1,
-        tone: 'growth',
-      })
-    }
-    if (worst && worst.change.growthPct !== null && worst.change.growthPct < 0) {
-      insights.push({
-        id: 'state-worst-growth',
-        group: GROUP_STATES,
-        headline: `${worst.state.name} tem a maior queda estadual`,
-        detail: `${growthWord(worst.change.growthPct)} entre ${worst.change.fromYear} e ${worst.change.toYear} — de ${formatCurrency(worst.change.fromValue)} para ${formatCurrency(worst.change.toValue)}.`,
-        magnitude: 0.1,
-        tone: 'decline',
-      })
-    }
+      .sort((a, b) => (b.change.growthPct ?? 0) - (a.change.growthPct ?? 0)),
+    'state',
+    GROUP_STATES,
+    STATE_LABELS,
+  )
+  if (extremes.best) insights.push(extremes.best)
+  if (extremes.worst && extremes.worst.tone === 'decline') insights.push(extremes.worst)
 
-    const smallSample = [...changes]
-      .filter((entry) => (entry.state.values.get(dataset.latestYear)?.participants ?? 0) < 20)
-      .sort((a, b) => (b.change.growthPct ?? 0) - (a.change.growthPct ?? 0))
-    if (smallSample.length) {
-      insights.push({
-        id: 'state-small-sample',
-        group: GROUP_STATES,
-        headline: `${smallSample.length} ${smallSample.length === 1 ? 'estado tem' : 'estados têm'} menos de 20 participantes em ${dataset.latestYear}`,
-        detail: `${smallSample.slice(0, 5).map((entry) => `${entry.state.uf} (${formatInteger(entry.state.values.get(dataset.latestYear)?.participants ?? 0)})`).join(', ')}. Médias de amostras pequenas variam mais entre anos.`,
-        magnitude: 0.45,
-        tone: 'neutral',
-      })
-    }
+  const byParticipants = dataset.states
+    .map((state) => ({ state, participants: state.values.get(year)?.participants ?? 0 }))
+    .filter((entry) => entry.participants > 0)
+    .sort((a, b) => b.participants - a.participants)
+  const totalParticipants = byParticipants.reduce((sum, entry) => sum + entry.participants, 0)
+  if (byParticipants.length >= 2 && totalParticipants > 0) {
+    const podium = byParticipants.slice(0, 3)
+    const podiumTotal = podium.reduce((sum, entry) => sum + entry.participants, 0)
+    const share = (podiumTotal / totalParticipants) * 100
+    insights.push({
+      id: 'state-concentration',
+      group: GROUP_STATES,
+      headline: `${podium.length} estados concentram ${formatPercent(share, false)} das respostas de ${year}`,
+      detail: `${listLabels(podium.map((entry) => `${entry.state.uf} (${formatInteger(entry.participants)})`))}. Os outros ${byParticipants.length - podium.length} estados dividem os ${formatPercent(100 - share, false)} restantes.`,
+      magnitude: Math.min(1, share / 80),
+      tone: 'neutral',
+    })
   }
-
-  const complete = dataset.states.filter((state) => state.points.length === dataset.years.length).length
-  insights.push({
-    id: 'state-coverage',
-    group: GROUP_STATES,
-    headline: `${complete} de ${dataset.states.length} estados com série completa`,
-    detail: `A base ainda será ampliada; estados sem dados no ano selecionado aparecem no mapa em cinza e ficam fora dos rankings.`,
-    magnitude: 0.3,
-    tone: 'neutral',
-  })
 
   return insights
 }

@@ -28,9 +28,8 @@ export function InsightsSection() {
   return (
     <Section
       id="insights"
-      index="04 · Insights"
+      index="05 · Insights"
       title="Insights calculados a partir do dataset"
-      description="Cada texto abaixo é gerado em tempo de execução a partir dos CSVs. Nenhuma afirmação é escrita à mão e nenhuma relação causal é atribuída — os dados são descritivos."
     >
       <div className="stack">
         <div className="grid grid--2-1">
@@ -112,8 +111,8 @@ export function InsightsSection() {
               </div>
             </div>
             <p className="panel__note">
-              A cor de cada card deriva da magnitude do número citado (barras, mapa, heatmap) dentro da paleta azul →
-              roxo. O rótulo no canto indica a natureza do dado: destaque, alta, queda ou observação.
+              A cor de cada card deriva da magnitude do número citado (barras, mapa, heatmap) dentro da paleta azul
+              escuro → azul claro. O rótulo no canto indica a natureza do dado: destaque, alta, queda ou observação.
             </p>
           </Panel>
         </div>

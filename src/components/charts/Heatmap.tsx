@@ -1,4 +1,4 @@
-import { magnitudeColor, type NumericDomain } from '../../lib/color'
+import { magnitudeColor, readableTextColor, type NumericDomain } from '../../lib/color'
 import { formatNumber } from '../../lib/format'
 import type { Unit, Year } from '../../lib/types'
 
@@ -72,10 +72,16 @@ export function Heatmap({
               .filter(Boolean)
               .join(' ')
 
+            const fill = value === null ? null : magnitudeColor(value, domain, easing)
+
             const cell = (
               <div
                 className={className}
-                style={{ background: value === null ? undefined : magnitudeColor(value, domain, easing) }}
+                style={
+                  fill === null
+                    ? undefined
+                    : { background: fill, color: readableTextColor(fill), textShadow: 'none' }
+                }
                 title={value === null ? `${row.label} · ${year}: sem dado` : `${row.label} · ${year}: ${formatNumber(value, unit)}`}
               >
                 {value === null ? '—' : formatNumber(value, unit)}

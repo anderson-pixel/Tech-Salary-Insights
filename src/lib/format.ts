@@ -47,6 +47,11 @@ export function formatPercent(value: number | null | undefined, withSign = true)
   return `${sign}${decimal1.format(value)}%`
 }
 
+export function formatDecimal1(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  return decimal1.format(value)
+}
+
 export function formatDeltaCurrency(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—'
   const sign = value > 0 ? '+' : value < 0 ? '−' : ''

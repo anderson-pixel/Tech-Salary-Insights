@@ -134,14 +134,14 @@ export function LineChartPanel({
             <ReferenceArea
               x1={focusYear}
               x2={focusYear}
-              fill="rgba(139, 92, 246, 0.09)"
+              fill="rgba(47, 143, 228, 0.12)"
               stroke="none"
               ifOverflow="extendDomain"
             />
           ) : null}
 
           <Tooltip
-            cursor={{ stroke: 'rgba(148,163,214,0.3)', strokeWidth: 1 }}
+            cursor={{ stroke: 'rgba(96,165,250,0.3)', strokeWidth: 1 }}
             content={
               <ChartTooltip
                 rows={rows}
@@ -197,13 +197,13 @@ export function LineChartPanel({
                       cx={cx}
                       cy={cy}
                       r={item.dimmed ? 2.6 : 3.6}
-                      fill="#080c1c"
+                      fill="#000000"
                       stroke={item.color}
                       strokeWidth={2}
                     />
                   )
                 }}
-                activeDot={{ r: 6, strokeWidth: 2.5, fill: '#080c1c' }}
+                activeDot={{ r: 6, strokeWidth: 2.5, fill: '#000000' }}
                 animationDuration={820}
                 animationEasing="ease-out"
                 isAnimationActive
@@ -244,12 +244,12 @@ export function LineChartPanel({
           {focusYear && years.includes(focusYear) ? (
             <ReferenceLine
               x={focusYear}
-              stroke="rgba(233, 237, 251, 0.35)"
+              stroke="rgba(219, 234, 254, 0.35)"
               strokeDasharray="4 4"
               label={{
                 value: `foco ${focusYear}`,
                 position: 'top',
-                fill: 'rgba(233, 237, 251, 0.6)',
+                fill: 'rgba(219, 234, 254, 0.6)',
                 fontSize: 10.5,
               }}
             />

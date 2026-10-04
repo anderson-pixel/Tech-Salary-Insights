@@ -205,9 +205,9 @@ export function EvolutionSection() {
   return (
     <Section
       id="evolution"
-      index="02 · Evolução"
+      index="03 · Evolução"
       title="Como os salários evoluíram ano a ano"
-      description="Selecione uma dimensão, ligue e desligue séries e veja o valor exato de cada ano. As séries usam variações da mesma paleta azul → roxo para continuarem distinguíveis."
+      description="Selecione uma dimensão, ligue e desligue séries e veja o valor exato de cada ano. As séries usam variações da mesma paleta azul escuro → azul claro para continuarem distinguíveis."
       tools={<YearSelector showSlider />}
     >
       <div className="stack">

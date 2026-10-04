@@ -32,7 +32,7 @@
   padding: 12px 14px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  background: rgba(9, 13, 28, 0.96);
+  background: rgba(3, 6, 12, 0.96);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(12px);
 }
@@ -125,8 +125,8 @@
 
 .heatmap__head--active {
   color: #fff;
-  background: rgba(139, 92, 246, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.5);
+  background: rgba(96, 165, 250, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.5);
 }
 
 .heatmap__label {
@@ -242,7 +242,7 @@
   left: 0;
   height: 6px;
   border-radius: 999px;
-  background: rgba(148, 163, 214, 0.42);
+  background: rgba(96, 165, 250, 0.38);
   transform: translateY(-50%);
   transition: width var(--dur-slow) var(--ease);
   pointer-events: none;
@@ -274,7 +274,7 @@
 }
 
 .map__state {
-  stroke: rgba(7, 10, 22, 0.85);
+  stroke: rgba(0, 0, 0, 0.9);
   stroke-width: 0.9;
   cursor: pointer;
   transition: fill var(--dur) var(--ease), stroke var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
@@ -302,7 +302,7 @@
   text-anchor: middle;
   pointer-events: none;
   paint-order: stroke;
-  stroke: rgba(6, 9, 20, 0.7);
+  stroke: rgba(0, 0, 0, 0.75);
   stroke-width: 2.4px;
   stroke-linejoin: round;
 }
@@ -314,7 +314,7 @@
   padding: 12px 14px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  background: rgba(9, 13, 28, 0.97);
+  background: rgba(3, 6, 12, 0.97);
   box-shadow: var(--shadow-lg);
   pointer-events: none;
   transform: translate(-50%, calc(-100% - 14px));
@@ -383,7 +383,7 @@
   position: relative;
   height: 30px;
   border-radius: 8px;
-  background: linear-gradient(90deg, rgba(29, 78, 216, 0.14), rgba(192, 38, 211, 0.16));
+  background: linear-gradient(90deg, rgba(14, 42, 92, 0.5), rgba(143, 200, 248, 0.14));
 }
 
 .slope__bar {

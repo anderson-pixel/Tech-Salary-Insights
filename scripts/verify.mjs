@@ -17,7 +17,7 @@ page.on('pageerror', (error) => errors.push(`PAGEERROR: ${error.message}`))
 await page.goto(url, { waitUntil: 'networkidle' })
 await page.waitForTimeout(2500)
 
-const sections = ['overview', 'evolution', 'senioridade', 'contratacao', 'linguagens', 'estados', 'insights']
+const sections = ['sobre', 'overview', 'evolution', 'estados', 'insights']
 
 await page.screenshot({ path: `${outDir}/00-hero.png` })
 
@@ -36,7 +36,7 @@ for (const [index, id] of sections.entries()) {
 
 const diagnostics = await page.evaluate(() => {
   const paths = document.querySelectorAll('.map__state')
-  const emptyPaths = [...paths].filter((p) => (p.getAttribute('fill') ?? '') === '#1b2440').length
+  const emptyPaths = [...paths].filter((p) => (p.getAttribute('fill') ?? '') === '#111820').length
   const heatCells = document.querySelectorAll('.heatmap__cell').length
   const recharts = document.querySelectorAll('.recharts-wrapper').length
   const kpis = document.querySelectorAll('.kpi').length
