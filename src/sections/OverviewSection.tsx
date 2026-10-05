@@ -139,7 +139,7 @@ export function OverviewSection() {
             format={(value) => formatPercent(value)}
             caption={
               seniorityGrowth
-                ? `${seniorityGrowth.series.label} · ${formatCurrency(seniorityGrowth.change.fromValue)} → ${formatCurrency(seniorityGrowth.change.toValue)}.`
+                ? `${seniorityGrowth.series.label === 'Outro' ? 'Outro(Techlead)' : seniorityGrowth.series.label} · ${formatCurrency(seniorityGrowth.change.fromValue)} → ${formatCurrency(seniorityGrowth.change.toValue)}.`
                 : 'Sem dados de senioridade.'
             }
             footer={<span>Entre {earliestYear} e {latestYear}</span>}

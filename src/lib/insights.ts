@@ -237,82 +237,7 @@ function generalInsights(dataset: Dataset): Insight[] {
     })
   }
 
-  insights.push({
-    id: 'general-basis',
-    group: GROUP_GENERAL,
-    headline: 'A média geral é calculada, não vem pronta no CSV',
-    detail: `Ela é a média das ${dataset.states.length} médias estaduais, ponderada pelos participantes de cada estado no ano. O peso de cada estado muda o resultado.`,
-    magnitude: 0.3,
-    tone: 'neutral',
-  })
-
-  return insights
-}
-
-function seniorityInsights(dataset: Dataset): Insight[] {
-  const dimension = dataset.seniority
-  if (!dimension || dataset.years.length < 2) return []
-  const insights: Insight[] = []
-  const year = dataset.latestYear
-
-  const top = rankInsight(dimension, year, GROUP_SENIORITY, 'top')
-  if (top) insights.push(top)
-  const bottom = rankInsight(dimension, year, GROUP_SENIORITY, 'bottom')
-  if (bottom) insights.push(bottom)
-
-  const ranking = growthRanking(dimension, dataset.years)
-  const extremes = growthExtremes(
-    ranking.map((entry) => ({ key: entry.series.key, label: entry.series.label, change: entry.change })),
-    dimension.key,
-    GROUP_SENIORITY,
-    SENIORITY_LABELS,
-  )
-  if (extremes.best) insights.push(extremes.best)
-  if (extremes.worst) insights.push(extremes.worst)
-
-  const absolute = dimension.series
-    .map((series) => ({ series, change: periodChange(series.points, dataset.earliestYear, dataset.latestYear) }))
-    .filter((entry) => entry.change.delta !== null && entry.change.growthPct !== null)
-  const topAbsolute = [...absolute].sort((a, b) => (b.change.delta ?? 0) - (a.change.delta ?? 0))[0]
-  if (topAbsolute && topAbsolute.change.delta !== null) {
-    const bestSeries = ranking[0]?.series
-    const alsoRelative = bestSeries?.key === topAbsolute.series.key
-    insights.push({
-      id: 'seniority-absolute-gain',
-      group: GROUP_SENIORITY,
-      headline: `Maior ganho em reais: ${formatDeltaCurrency(topAbsolute.change.delta)} (${topAbsolute.series.label})`,
-      detail: alsoRelative
-        ? `De ${formatCurrency(topAbsolute.change.fromValue)} para ${formatCurrency(topAbsolute.change.toValue)} entre ${topAbsolute.change.fromYear} e ${topAbsolute.change.toYear} — ${formatPercent(topAbsolute.change.growthPct, false)}. Lidera nas duas leituras: valor absoluto e percentual.`
-        : `De ${formatCurrency(topAbsolute.change.fromValue)} para ${formatCurrency(topAbsolute.change.toValue)} entre ${topAbsolute.change.fromYear} e ${topAbsolute.change.toYear} — ${formatPercent(topAbsolute.change.growthPct, false)}. Em percentual, quem mais cresce é ${bestSeries?.label ?? '—'}, a partir de uma base menor.`,
-      magnitude: 0.85,
-      tone: toneForGrowth(topAbsolute.change.growthPct),
-    })
-  }
-
-  const rankingByValue = rankedIn(dimension, year)
-  if (rankingByValue.length >= 2) {
-    const leader = rankingByValue[0]
-    const base = rankingByValue[rankingByValue.length - 1]
-    const leaderValue = valueAt(leader.points, year)
-    const baseValue = valueAt(base.points, year)
-    if (leaderValue !== null && baseValue !== null && baseValue > 0) {
-      const ratio = leaderValue / baseValue
-      const before = previousYear(dataset.years, year)
-      const leaderBefore = before === null ? null : valueAt(leader.points, before)
-      const baseBefore = before === null ? null : valueAt(base.points, before)
-      const ratioBefore = leaderBefore !== null && baseBefore !== null && baseBefore > 0 ? leaderBefore / baseBefore : null
-      const direction = ratioBefore === null || ratio === ratioBefore ? 'fica em' : ratio > ratioBefore ? 'sobe para' : 'cai para'
-      insights.push({
-        id: 'seniority-ratio',
-        group: GROUP_SENIORITY,
-        headline: `A distância entre ${leader.label} e ${base.label} ${direction} ${formatDecimal1(ratio)}×`,
-        detail: `${formatCurrency(leaderValue)} contra ${formatCurrency(baseValue)} em ${year}.${ratioBefore !== null ? ` Em ${before} a mesma razão era de ${formatDecimal1(ratioBefore)}×.` : ''}`,
-        magnitude: Math.min(1, ratio / 8),
-        tone: 'peak',
-      })
-    }
-  }
-
+  
   return insights
 }
 
@@ -505,7 +430,6 @@ export interface InsightBundle {
 export function buildInsights(dataset: Dataset): InsightBundle {
   const insights: Insight[] = [
     ...generalInsights(dataset),
-    ...seniorityInsights(dataset),
     ...contractInsights(dataset),
     ...languageInsights(dataset),
     ...stateInsights(dataset),

@@ -26,7 +26,7 @@ export function extractModalityLabel(item: string): string {
 }
 
 const ITEM_LABEL_ALIASES: Record<string, string> = {
-  'outro especialista tech lead principal': 'Outro',
+  'outro especialista tech lead principal': 'Outro(Techlead)',
   'delphi object pascal': 'Delphi',
   'c sharp': 'C#',
   'objective c': 'Objective-C',
