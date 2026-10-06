@@ -1,7 +1,7 @@
 import { formatCurrency, formatDecimal1, formatDeltaCurrency, formatInteger, formatPercent, pluralize } from './format'
 import { normalizeToDomain } from './color'
 import type { NumericDomain } from './color'
-import { growthRanking, periodChange, previousYear, rankByYear, stateChange, statesForYear, valueAt, yearOverYear } from './analysis'
+import { growthRanking, periodChange, rankByYear, stateChange, statesForYear, valueAt, yearOverYear } from './analysis'
 import type { PeriodChange } from './analysis'
 import type { Dataset, Dimension, Year } from './types'
 
@@ -26,12 +26,6 @@ interface GrowthLabels {
   top: string
   bottom: string
   least: string
-}
-
-const SENIORITY_LABELS: GrowthLabels = {
-  top: 'é a faixa que mais cresce',
-  bottom: 'é a faixa que mais cai',
-  least: 'é a faixa que menos cresce',
 }
 
 const LANGUAGE_LABELS: GrowthLabels = {
