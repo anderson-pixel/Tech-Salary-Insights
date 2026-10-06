@@ -53,6 +53,14 @@ export function AppHeader() {
             {section.label}
           </a>
         ))}
+        <a
+          className="app-nav__link"
+          href="https://github.com/anderson-pixel"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Github
+        </a>
       </nav>
     </header>
   )

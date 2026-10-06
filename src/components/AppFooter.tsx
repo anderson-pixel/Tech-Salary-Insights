@@ -27,7 +27,7 @@ export function AppFooter() {
           <a className="footer__link" href={CREDIT_URL} target="_blank" rel="noopener noreferrer">
             Código Fonte TV
           </a>
-          . Agradecemos a cada pessoa que respondeu às pesquisas e a quem tratou e organizou os arquivos.
+          .
         </p>
       </div>
 
