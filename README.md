@@ -4,15 +4,11 @@ Os dados foram coletados utilizando um web crawler desenvolvido com Selenium. To
 
 A partir do conjunto de dados original, realizei o processo de limpeza, tratamento, padronização e preparação dos dados utilizados nas visualizações e análises deste projeto.
 
-## Limpeza de Dados
+### Procedimentos de limpeza de dados:
 
-### Procedimentos de limpeza:
-
-* Remoção de sinais de pontuação importantes;
-* Formatação dos dados em um formato legível pelo Pandas;
-* Lematização;
-* Divisão adequada dos dados;
-* Eliminação de informações irrelevantes.
+Eliminação de dados Duplicados.
+Padronização dos dados.
+Tratamento de Outliers.
 
 ## Interface
 
