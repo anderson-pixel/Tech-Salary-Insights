@@ -55,7 +55,7 @@ export function AppHeader() {
         ))}
         <a
           className="app-nav__link"
-          href="https://github.com/anderson-pixel"
+          href="https://github.com/anderson-pixel/Tech-Salary-Insights/tree/main"
           target="_blank"
           rel="noopener noreferrer"
         >

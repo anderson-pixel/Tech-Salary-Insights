@@ -40,6 +40,15 @@ export function BrazilMap({
   const valueByUf = new Map(values.map((item) => [item.uf, item]))
   const active = hovered ? valueByUf.get(hovered) : null
   const activeShape = hovered ? states.find((state) => state.uf === hovered) : null
+  const isPaintedDf = (uf: string) => uf === 'DF'
+  const getFill = (uf: string) => {
+    if (isPaintedDf(uf)) {
+      const go = valueByUf.get('GO')
+      return go?.value != null ? magnitudeColor(go.value, domain, easing) : NO_DATA_COLOR
+    }
+    const entry = valueByUf.get(uf)
+    return entry?.value != null ? magnitudeColor(entry.value, domain, easing) : NO_DATA_COLOR
+  }
 
   return (
     <div className="map">
@@ -53,10 +62,11 @@ export function BrazilMap({
           {states.map((state) => {
             const entry = valueByUf.get(state.uf)
             const hasValue = entry?.value !== null && entry?.value !== undefined
-            const fill = hasValue ? magnitudeColor(entry.value as number, domain, easing) : NO_DATA_COLOR
+            const paintedDf = isPaintedDf(state.uf)
+            const fill = paintedDf ? getFill(state.uf) : hasValue ? magnitudeColor(entry.value as number, domain, easing) : NO_DATA_COLOR
             const className = [
               'map__state',
-              hasValue ? '' : 'map__state--missing',
+              !paintedDf && !hasValue ? 'map__state--missing' : '',
               selectedUf === state.uf ? 'map__state--selected' : '',
             ]
               .filter(Boolean)
@@ -69,20 +79,23 @@ export function BrazilMap({
                 d={state.d}
                 fill={fill}
                 opacity={hovered && hovered !== state.uf ? 0.82 : 1}
-                onMouseEnter={() => setHovered(state.uf)}
-                onMouseLeave={() => setHovered(null)}
-                onClick={() => onSelect?.(state.uf)}
-                style={{ cursor: onSelect ? 'pointer' : 'default' }}
+                onMouseEnter={paintedDf ? undefined : () => setHovered(state.uf)}
+                onMouseLeave={paintedDf ? undefined : () => setHovered(null)}
+                onClick={paintedDf ? undefined : () => onSelect?.(state.uf)}
+                style={{ cursor: onSelect && !paintedDf ? 'pointer' : 'default' }}
               >
-                <title>
-                  {state.name} ({state.uf}) —{' '}
-                  {hasValue ? `${formatNumber(entry.value as number, unit)} em ${year}` : `sem dado em ${year}`}
-                </title>
+                {!paintedDf && (
+                  <title>
+                    {state.name} ({state.uf}) —{' '}
+                    {hasValue ? `${formatNumber(entry.value as number, unit)} em ${year}` : `sem dado em ${year}`}
+                  </title>
+                )}
               </path>
             )
           })}
 
           {states.map((state) => {
+            if (isPaintedDf(state.uf)) return null
             const bboxWidth = state.bbox[2] - state.bbox[0]
             const bboxHeight = state.bbox[3] - state.bbox[1]
             if (bboxWidth * bboxHeight < LABEL_MIN_AREA) return null

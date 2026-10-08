@@ -77,16 +77,18 @@ export function MagnitudeBars({
               <span>{entry.label}</span>
             </span>
             <span className="bar-row__track">
-              {previousRatio !== null ? (
-                <span className="bar-row__ghost" style={{ width: `${previousRatio * 100}%` }} />
-              ) : null}
-              <span
-                className="bar-row__fill"
-                style={{
-                  width: hasValue ? `${Math.max(ratio * 100, 1.5)}%` : '0%',
-                  background: hasValue ? magnitudeColor(entry.value as number, resolvedDomain, easing) : 'transparent',
-                }}
-              />
+              <span className="bar-row__bar">
+                {previousRatio !== null ? (
+                  <span className="bar-row__ghost" style={{ width: `${previousRatio * 100}%` }} />
+                ) : null}
+                <span
+                  className="bar-row__fill"
+                  style={{
+                    width: hasValue ? `${Math.max(ratio * 100, 1.5)}%` : '0%',
+                    background: hasValue ? magnitudeColor(entry.value as number, resolvedDomain, easing) : 'transparent',
+                  }}
+                />
+              </span>
               <span className="bar-row__value">{hasValue ? render(entry.value as number) : '—'}</span>
               {showDelta && delta !== null ? (
                 <span className="bar-row__delta">

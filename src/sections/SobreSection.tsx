@@ -24,8 +24,7 @@ export function SobreSection() {
       description={
         <>
           Um protótipo de dashboard que lê {dataset.sources.length} arquivos CSV do projeto, reconstrói séries temporais de
-          salário por senioridade, modalidade de contratação, linguagem e estado, e transforma tudo em insights gerados
-          por código — sem números digitados à mão.
+          salário por senioridade, modalidade de contratação, linguagem e estado.
         </>
       }
       tools={<YearSelector compact showSlider={false} />}

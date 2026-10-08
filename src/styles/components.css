@@ -5,7 +5,7 @@
   background: linear-gradient(165deg, rgba(96, 165, 250, 0.075), rgba(96, 165, 250, 0.02));
   box-shadow: var(--shadow);
   padding: 20px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .panel--flush {
