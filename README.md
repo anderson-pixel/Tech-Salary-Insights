@@ -6,11 +6,10 @@ A partir do conjunto de dados original, realizei o processo de limpeza, tratamen
 
 ### Procedimentos de limpeza de dados:
 
-* Padronização dos dados.
-* Tratamento de Outliers.
+* Padronização dos dados;
+* Tratamento de outliers;
 * Divisão adequada dos dados;
-* Eliminação de dados Duplicados.
-
+* Eliminação de dados duplicados.
 
 ## Interface
 
