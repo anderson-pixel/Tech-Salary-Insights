@@ -11,7 +11,7 @@ import { SeriesLegend, ColorBar } from '../components/Legend'
 import { useDashboard } from '../state/DashboardContext'
 import { buildEvolutionViews, type EvolutionItem } from '../lib/evolution'
 import { clampSelection, domainOfPoints, periodChange, toggleSelection, valueAt } from '../lib/analysis'
-import { seriesColor } from '../lib/color'
+import { magnitudeColor } from '../lib/color'
 import { formatDeltaCurrency, formatNumber, formatPercent } from '../lib/format'
 import type { Dataset, Year } from '../lib/types'
 
@@ -27,6 +27,12 @@ function toItem(
   lastYear: number | null,
 ): EvolutionItem {
   return { key, label, points, unit, valueAtFocus: valueAt(points, year), growthPct, cagrPct, firstYear, lastYear }
+}
+
+function byFocusValueDesc(a: EvolutionItem, b: EvolutionItem): number {
+  if (a.valueAtFocus === null) return b.valueAtFocus === null ? 0 : 1
+  if (b.valueAtFocus === null) return -1
+  return b.valueAtFocus - a.valueAtFocus
 }
 
 function buildItems(dataset: Dataset, year: Year) {
@@ -48,10 +54,10 @@ function buildItems(dataset: Dataset, year: Year) {
           series.summary.last.year,
         ),
       )
+      .sort(byFocusValueDesc)
   }
 
   const stateItems = [...dataset.states]
-    .sort((a, b) => (b.values.get(year)?.salary ?? 0) - (a.values.get(year)?.salary ?? 0))
     .map((state) =>
       toItem(
         state.uf,
@@ -65,6 +71,7 @@ function buildItems(dataset: Dataset, year: Year) {
         state.summary.last.year,
       ),
     )
+    .sort(byFocusValueDesc)
 
   return buildEvolutionViews([
     {
@@ -92,7 +99,7 @@ function buildItems(dataset: Dataset, year: Year) {
     {
       key: 'seniority',
       label: 'Senioridade',
-      description: 'Categorias presentes no bloco de senioridade do CSV. Níveis que não constam no arquivo não são estimados nem inferidos.',
+      description: 'Ordenado pela média do ano em foco: azul mais claro indica maior média. Níveis ausentes do CSV não são estimados.',
       items: dimensionItems('seniority'),
       defaultSelected: 99,
     },
@@ -137,47 +144,62 @@ export function EvolutionSection() {
   )
 
   const selectedItems = view.items.filter((item) => effectiveSelection.includes(item.key))
+  const focusValues = view.items.map((item) => item.valueAtFocus).filter((value): value is number => value !== null)
+  const focusDomain = focusValues.length
+    ? { min: Math.min(...focusValues), max: Math.max(...focusValues) }
+    : { min: 0, max: 1 }
+  const colorForItem = (item: EvolutionItem) => magnitudeColor(item.valueAtFocus, focusDomain)
   const chartSeries = useMemo(
     () =>
-      selectedItems.map((item, index) => ({
+      selectedItems.map((item) => ({
         key: item.key,
         label: item.label,
-        color: seriesColor(index, Math.max(selectedItems.length, 1)),
+        color: colorForItem(item),
         points: item.points,
         width: selectedItems.length === 1 ? 3 : 2.4,
         area: selectedItems.length === 1,
       })),
-    [selectedItems],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedItems, focusDomain.min, focusDomain.max],
   )
 
   const legendEntries = chartSeries.map((item) => ({ key: item.key, label: item.label, color: item.color }))
-  const domain = useMemo(
-    () => domainOfPoints(selectedItems.flatMap((item) => item.points), 0.04),
-    [selectedItems],
+  const valueDomain = useMemo(
+    () => domainOfPoints(view.items.flatMap((item) => item.points), 0),
+    [view.items],
   )
 
   const tableRows = view.items.map((item) => ({
     key: item.key,
     label: item.label,
-    color: seriesColor(view.items.indexOf(item), Math.max(view.items.length, 1)),
+    color: colorForItem(item),
     values: new Map(item.points.map((point) => [point.year, point.value])),
     growthPct: item.growthPct,
     cagrPct: item.cagrPct,
   }))
 
-  const comparison = useMemo(
+  const comparisonRows = useMemo(
     () =>
       selectedItems.map((item) => {
         const change = periodChange(item.points, compareFrom, compareTo)
-        return {
-          key: item.key,
-          label: item.label,
-          from: change.fromValue,
-          to: change.toValue,
-          color: seriesColor(selectedItems.indexOf(item), Math.max(selectedItems.length, 1)),
-        }
+        return { key: item.key, label: item.label, from: change.fromValue, to: change.toValue }
       }),
     [selectedItems, compareFrom, compareTo],
+  )
+
+  const comparisonDomain = useMemo(() => {
+    const values = comparisonRows.flatMap((row) => [row.from, row.to]).filter((value): value is number => value !== null)
+    return values.length ? { min: Math.min(...values), max: Math.max(...values) } : { min: 0, max: 1 }
+  }, [comparisonRows])
+
+  const comparison = useMemo(
+    () =>
+      comparisonRows.map((row) => ({
+        ...row,
+        color: magnitudeColor(row.from, comparisonDomain),
+        toColor: magnitudeColor(row.to, comparisonDomain),
+      })),
+    [comparisonRows, comparisonDomain],
   )
 
   const comparisonTotals = useMemo(() => {
@@ -243,8 +265,7 @@ export function EvolutionSection() {
           <div className="chip-row" style={{ marginBottom: 18 }}>
             {view.items.map((item) => {
               const on = effectiveSelection.includes(item.key)
-              const index = view.items.indexOf(item)
-              const color = seriesColor(index, Math.max(view.items.length, 1))
+              const color = colorForItem(item)
               return (
                 <button
                   type="button"
@@ -290,7 +311,7 @@ export function EvolutionSection() {
 
           <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 16, alignItems: 'center' }}>
             <SeriesLegend entries={legendEntries} />
-            <ColorBar domain={domain} label={view.label} />
+            <ColorBar domain={focusDomain} label={`${view.label} · maior = mais claro`} />
           </div>
 
           {selectedItems.length <= 3 ? null : (
@@ -314,7 +335,7 @@ export function EvolutionSection() {
           >
             <SlopePanel
               entries={comparison}
-              domain={domain}
+              domain={valueDomain}
               fromYear={compareFrom}
               toYear={compareTo}
               unit={selectedItems[0]?.unit ?? 'currency'}
@@ -368,7 +389,7 @@ export function EvolutionSection() {
                     <span
                       className="bar-row__swatch"
                       style={{
-                        ['--bar-color' as string]: seriesColor(selectedItems.indexOf(item), Math.max(selectedItems.length, 1)),
+                        ['--bar-color' as string]: colorForItem(item),
                         marginRight: 8,
                         display: 'inline-block',
                       }}
@@ -396,7 +417,7 @@ export function EvolutionSection() {
           <ValueTable
             rows={tableRows}
             years={dataset.years}
-            domain={domain}
+            domain={valueDomain}
             unit={view.items[0]?.unit ?? 'currency'}
             focusYear={year}
             growthLabel={`Crescimento ${dataset.earliestYear}→${dataset.latestYear}`}

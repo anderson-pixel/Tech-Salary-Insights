@@ -8,7 +8,7 @@ import { ColorBar, SeriesLegend } from '../components/Legend'
 import { YearSelector } from '../components/YearSelector'
 import { useDashboard } from '../state/DashboardContext'
 import { domainOfPoints, periodChange, previousYear, statesForYear } from '../lib/analysis'
-import { seriesColor, withAlpha } from '../lib/color'
+import { magnitudeColor, withAlpha } from '../lib/color'
 import { formatCurrency, formatInteger, formatPercent } from '../lib/format'
 import { BRAZIL_MAP } from '../data/brazilStates'
 
@@ -55,15 +55,15 @@ export function StatesSection() {
 
   const topSeries = useMemo(
     () =>
-      ranking.slice(0, 6).map((state, index) => ({
+      ranking.slice(0, 6).map((state) => ({
         key: state.uf,
         label: `${state.name} (${state.uf})`,
-        color: seriesColor(index, 6),
+        color: magnitudeColor(state.values.get(year)?.salary ?? null, domain),
         points: state.points,
         width: selectedState === state.uf ? 3.4 : 2.2,
         dimmed: Boolean(selectedState) && selectedState !== state.uf,
       })),
-    [ranking, selectedState],
+    [ranking, selectedState, year, domain],
   )
 
   if (!states.length) {
@@ -218,7 +218,7 @@ export function StatesSection() {
                       {
                         key: selected.uf,
                         label: `${selected.name} (${selected.uf})`,
-                        color: seriesColor(6, 7),
+                        color: magnitudeColor(selected.values.get(year)?.salary ?? null, domain),
                         points: selected.points,
                         width: 3.4,
                       },

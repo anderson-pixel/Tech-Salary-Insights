@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { GRID_COLOR, AXIS_COLOR, NEGATIVE_COLOR, sequentialColor } from '../../lib/color'
+import { GRID_COLOR, AXIS_COLOR, magnitudeColor, NEGATIVE_COLOR } from '../../lib/color'
 import { formatPercent } from '../../lib/format'
 import { yearOverYear } from '../../lib/analysis'
 import type { SeriesPoint } from '../../lib/types'
@@ -28,9 +28,10 @@ export function YoYBarChart({ points, height = 220, accentFrom = 0 }: YoYBarChar
     return <div className="empty-state">Série curta demais para calcular variação anual.</div>
   }
 
-  const maxValue = Math.max(...rows.map((row) => row.pct), accentFrom)
+  const maxValue = Math.max(...rows.map((row) => row.pct), accentFrom, 1)
   const minValue = Math.min(...rows.map((row) => row.pct), 0)
   const pad = (maxValue - minValue) * 0.28 || 5
+  const colorDomain = { min: 0, max: maxValue }
 
   return (
     <div className="chart-frame" style={{ height }}>
@@ -70,7 +71,7 @@ export function YoYBarChart({ points, height = 220, accentFrom = 0 }: YoYBarChar
             {rows.map((row) => (
               <Cell
                 key={row.year}
-                fill={row.pct >= 0 ? sequentialColor(0.62 + Math.min(row.pct / 100, 0.35)) : NEGATIVE_COLOR}
+                fill={row.pct >= 0 ? magnitudeColor(row.pct, colorDomain) : NEGATIVE_COLOR}
               />
             ))}
             <LabelList

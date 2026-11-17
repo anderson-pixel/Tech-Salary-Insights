@@ -1,4 +1,4 @@
-import { magnitudeColor, normalizeToDomain, type NumericDomain } from '../../lib/color'
+import { normalizeToDomain, type NumericDomain } from '../../lib/color'
 import { formatNumber, formatPercent } from '../../lib/format'
 import type { Unit, Year } from '../../lib/types'
 
@@ -8,6 +8,7 @@ export interface SlopeEntry {
   from: number | null
   to: number | null
   color: string
+  toColor?: string
 }
 
 interface SlopePanelProps {
@@ -34,7 +35,7 @@ export function SlopePanel({ entries, domain, unit = 'currency', fromYear, toYea
           hasBoth && (entry.from as number) > 0
             ? (((entry.to as number) - (entry.from as number)) / (entry.from as number)) * 100
             : null
-        const barColor = hasBoth ? magnitudeColor(entry.to as number, { min: 0, max: ceiling }) : 'var(--no-data)'
+        const barColor = entry.toColor ?? entry.color
 
         return (
           <div className="slope__row" key={entry.key}>

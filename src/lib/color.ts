@@ -12,22 +12,11 @@ export const SEQUENTIAL_STOPS: readonly string[] = [
   '#BFE0FD',
 ]
 
-export const SERIES_STOPS: readonly string[] = [
-  '#132B52',
-  '#1B3F7A',
-  '#2456A6',
-  '#2F6FCE',
-  '#4A93E8',
-  '#7BBBF6',
-]
-
 export const NEGATIVE_COLOR = '#0E2A5C'
 
 export const NO_DATA_COLOR = '#111820'
 export const GRID_COLOR = 'rgba(96, 165, 250, 0.12)'
 export const AXIS_COLOR = '#6E8FB8'
-
-const LIGHTNESS_OFFSETS = [0, 13, -11, 18, -5, 8, -17, 15]
 
 const clamp01 = (value: number) => (value < 0 ? 0 : value > 1 ? 1 : value)
 
@@ -89,58 +78,6 @@ export function sequentialColor(t: number): string {
 
 export function sequentialStops(count = 12): string[] {
   return Array.from({ length: count }, (_, i) => sequentialColor(count === 1 ? 0.5 : i / (count - 1)))
-}
-
-export function seriesRampColor(t: number): string {
-  return sampleScale(SERIES_STOPS, t)
-}
-
-function rgbToHsl([r, g, b]: Rgb): [number, number, number] {
-  const rn = r / 255
-  const gn = g / 255
-  const bn = b / 255
-  const max = Math.max(rn, gn, bn)
-  const min = Math.min(rn, gn, bn)
-  const l = (max + min) / 2
-  if (max === min) return [0, 0, l]
-  const d = max - min
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-  let h: number
-  if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6
-  else if (max === gn) h = ((bn - rn) / d + 2) / 6
-  else h = ((rn - gn) / d + 4) / 6
-  return [h * 360, s, l]
-}
-
-function hslToRgb([h, s, l]: [number, number, number]): Rgb {
-  const hn = (((h % 360) + 360) % 360) / 360
-  if (s === 0) {
-    const v = l * 255
-    return [v, v, v]
-  }
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s
-  const p = 2 * l - q
-  const channel = (t: number) => {
-    let tt = t
-    if (tt < 0) tt += 1
-    if (tt > 1) tt -= 1
-    if (tt < 1 / 6) return p + (q - p) * 6 * tt
-    if (tt < 1 / 2) return q
-    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6
-    return p
-  }
-  return [channel(hn + 1 / 3) * 255, channel(hn) * 255, channel(hn - 1 / 3) * 255]
-}
-
-export function shiftLightness(hex: string, delta: number): string {
-  const [h, s, l] = rgbToHsl(hexToRgb(hex))
-  return rgbToHex(hslToRgb([h, s, clamp01(l + delta / 100)]))
-}
-
-export function seriesColor(index: number, total: number): string {
-  const t = total <= 1 ? 0.45 : index / (total - 1)
-  const base = seriesRampColor(t)
-  return shiftLightness(base, LIGHTNESS_OFFSETS[index % LIGHTNESS_OFFSETS.length] ?? 0)
 }
 
 export function withAlpha(hex: string, alpha: number): string {

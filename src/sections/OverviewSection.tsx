@@ -9,7 +9,7 @@ import { ColorBar } from '../components/Legend'
 import { useDashboard } from '../state/DashboardContext'
 import { growthRanking, periodChange, previousYear, rankByYear, statesForYear, valueAt } from '../lib/analysis'
 import { formatCurrency, formatInteger, formatPercent } from '../lib/format'
-import { seriesColor, seriesRampColor, withAlpha } from '../lib/color'
+import { magnitudeColor, sequentialColor, withAlpha } from '../lib/color'
 import { domainOfPoints } from '../lib/analysis'
 
 export function OverviewSection() {
@@ -40,7 +40,7 @@ export function OverviewSection() {
       {
         key: 'media-geral',
         label: 'Média geral ponderada',
-        color: seriesRampColor(0.72),
+        color: sequentialColor(0.72),
         points: dataset.averagePoints,
         area: true,
         width: 3,
@@ -50,17 +50,23 @@ export function OverviewSection() {
   )
 
   const averageDomain = useMemo(() => domainOfPoints(dataset.averagePoints), [dataset.averagePoints])
+  const comparisonDomain = {
+    min: Math.min(stateLeaderValue ?? 0, average ?? 0),
+    max: Math.max(stateLeaderValue ?? 1, average ?? 1),
+  }
+  const averageCompareColor = magnitudeColor(average, comparisonDomain)
   const stateSeriesForLine = useMemo(
     () => [
       {
         key: 'estado-lider',
         label: stateLeader ? `${stateLeader.name} (${stateLeader.uf})` : 'Estado líder',
-        color: seriesColor(4, 5),
+        color: magnitudeColor(stateLeaderValue, comparisonDomain),
         points: stateLeader?.points ?? [],
         width: 2.2,
       },
     ],
-    [stateLeader],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [stateLeader, stateLeaderValue, average],
   )
 
   const stateCount = slice ? slice.states.size : 0
@@ -205,7 +211,7 @@ export function OverviewSection() {
               subtitle={`Trajetória de ${stateLeader?.name ?? '—'} contra a média geral.`}
             >
               <LineChartPanel
-                series={[...stateSeriesForLine, { ...averageSeries[0], color: seriesRampColor(0.25), width: 2 }]}
+                series={[...stateSeriesForLine, { ...averageSeries[0], color: averageCompareColor, width: 2 }]}
                 focusYear={year}
                 valueLabels="none"
                 height={210}
@@ -221,7 +227,7 @@ export function OverviewSection() {
                 <span className="legend__item">
                   <span
                     className="legend__swatch legend__swatch--line"
-                    style={{ ['--swatch' as string]: withAlpha(seriesRampColor(0.25), 0.8) }}
+                    style={{ ['--swatch' as string]: withAlpha(averageCompareColor, 0.8) }}
                   />
                   Média geral
                 </span>
