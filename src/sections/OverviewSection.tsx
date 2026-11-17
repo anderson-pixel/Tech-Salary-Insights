@@ -69,8 +69,7 @@ export function OverviewSection() {
     <Section
       id="overview"
       index="02 · Overview"
-      title="Panorama geral da Evolution Tech"
-      description="Todos os números abaixo são recalculados a partir dos CSVs do projeto a cada carregamento, no ano selecionado. Nada é fixo no código."
+      title="Panorama geral da Evolução Salarial"
       tools={<YearSelector compact showSlider={false} />}
     >
       <div className="stack">
@@ -165,7 +164,6 @@ export function OverviewSection() {
         <div className="grid grid--2-1">
           <Panel
             title="Média geral ponderada por ano"
-            subtitle="Cada ponto é a média dos estados do CSV ponderada pelos participantes de cada estado no respectivo ano."
             actions={<ColorBar domain={averageDomain} label="Média salarial" />}
           >
             <LineChartPanel
@@ -197,8 +195,7 @@ export function OverviewSection() {
           <div className="stack">
             <Panel
               title={`Variação anual da média`}
-              subtitle="Diferença percentual frente ao ano imediatamente anterior."
-              note="Barras em azul escuro representam variações negativas — o uso de vermelho/verde foi evitado para manter a identidade azul escuro → azul claro."
+              subtitle="Diferença do ano anterior"
             >
               <YoYBarChart points={dataset.averagePoints} height={200} />
             </Panel>

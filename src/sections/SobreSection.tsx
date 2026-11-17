@@ -18,13 +18,13 @@ export function SobreSection() {
       index="01 · Sobre"
       title={
         <>
-          Salários de tecnologia em <em>{years[0]}–{years[years.length - 1]}</em>, ano a ano
+          Salários de tecnologia de <em>{years[0]}–{years[years.length - 1]}</em>
         </>
       }
       description={
         <>
-          Um protótipo de dashboard que lê {dataset.sources.length} arquivos CSV do projeto, reconstrói séries temporais de
-          salário por senioridade, modalidade de contratação, linguagem e estado.
+          Um Dashboard que organiza os salários dos Programadores Brasileiros por senioridade, modalidade de contratação,
+          linguagem e estado.
         </>
       }
       tools={<YearSelector compact showSlider={false} />}

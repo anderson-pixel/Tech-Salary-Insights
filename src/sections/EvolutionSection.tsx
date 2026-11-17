@@ -70,8 +70,7 @@ function buildItems(dataset: Dataset, year: Year) {
     {
       key: 'average',
       label: 'Média geral',
-      description:
-        'Média dos estados do CSV ponderada pelos participantes de cada estado. Não é um campo declarado nos arquivos: é derivada do bloco de estados.',
+      description: '',
       items: [
         toItem(
           'media-geral',
@@ -100,7 +99,7 @@ function buildItems(dataset: Dataset, year: Year) {
     {
       key: 'contract',
       label: 'Contratação',
-      description: 'Modalidades declaradas no CSV. A seleção é livre: clique para adicionar ou remover séries do gráfico.',
+      description: '',
       items: dimensionItems('contract'),
       defaultSelected: 99,
     },
@@ -207,12 +206,10 @@ export function EvolutionSection() {
       id="evolution"
       index="03 · Evolução"
       title="Como os salários evoluíram ano a ano"
-      description="Selecione uma dimensão, ligue e desligue séries e veja o valor exato de cada ano. As séries usam variações da mesma paleta azul escuro → azul claro para continuarem distinguíveis."
       tools={<YearSelector showSlider />}
     >
       <div className="stack">
         <Panel
-          title="Série temporal"
           subtitle={view.description}
           actions={
             <>
@@ -296,12 +293,12 @@ export function EvolutionSection() {
             <ColorBar domain={domain} label={view.label} />
           </div>
 
-          <p className="panel__note">
-            {selectedItems.length <= 3
-              ? 'Todos os pontos estão rotulados com o valor exato.'
-              : 'Com mais de três séries, o gráfico rotula o último ponto de cada uma. Use “⌗” para rotular todos os anos ou a tabela abaixo para leitura completa.'}{' '}
-            A linha interrompida indica ano sem registro no CSV — ausência de dado, nunca zero.
-          </p>
+          {selectedItems.length <= 3 ? null : (
+            <p className="panel__note">
+              Com mais de três séries, o gráfico rotula o último ponto de cada uma. Use “⌗” para rotular todos os anos ou a
+              tabela abaixo para leitura completa.
+            </p>
+          )}
         </Panel>
 
         <div className="grid grid--2-1">
