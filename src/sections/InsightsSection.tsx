@@ -1,164 +1,48 @@
-import { Panel } from '../components/Panel'
 import { Section } from '../components/Section'
-import { ColorBar } from '../components/Legend'
-import { YoYBarChart } from '../components/charts/YoYBarChart'
-import { useDashboard } from '../state/DashboardContext'
-import { insightAccent } from '../lib/insights'
-import { formatCurrency, formatPercent } from '../lib/format'
-import { periodChange, yearOverYear } from '../lib/analysis'
 
-const TONE_LABEL: Record<string, string> = {
-  peak: 'destaque',
-  growth: 'alta',
-  decline: 'queda',
-  neutral: 'observação',
-}
+const INSIGHTS = [
+  {
+    headline: 'O salário praticamente dobrou, mas o ritmo desacelerou e voltou a acelerar de forma irregular.',
+    detail:
+      'A média foi de R$ 5.420 para R$ 10.816 (+99,6%, CAGR de 14,8%). O grosso do ganho veio cedo: +38,4% em 2022, depois uma queda forte do ritmo (+10,0%, +5,4%, +9,9%) e uma retomada em 2026 (+13,2%). A história não é de crescimento linear, e sim de um grande salto pós-2021 seguido de um platô de três anos.',
+  },
+  {
+    headline: 'As senioridades mais altas cresceram mais, o que sugere aumento da desigualdade interna.',
+    detail:
+      'Techlead (R$ 20.602 em 2026) teve a maior alta do período: +120,6%, de R$ 8.745 para R$ 19.290 na comparação que o dashboard faz. Esse segmento paga quase o dobro da média geral. Vale destacar que a liderança técnica é onde o mercado mais valoriza o profissional.',
+  },
+  {
+    headline: 'O mapa salarial se achatou: o Brasil ficou mais homogêneo, e o “Sudeste premium” perdeu força.',
+    detail:
+      'A diferença entre a maior e a menor média estadual é de apenas 1,3x em 2026, e SP, historicamente referência, foi o estado que menos cresceu (+75,9%, com 5.274 participantes). Já os estados do Norte e Nordeste puxaram o crescimento: RO (+276,9%), RN (+206,8%), SE (+182,4%). Isso é coerente com a consolidação do trabalho remoto, que permite ao profissional de um estado menor receber salário de empresa de outro.',
+  },
+  {
+    headline: 'O topo do ranking de 2026 é de estados pequenos, o que exige cautela.',
+    detail:
+      'MS lidera (R$ 11.810) com só 176 participantes, e TO está em 3º com 60. Rondônia, líder de crescimento, tem 70 respostas e Roraima apenas 10. O próprio dashboard avisa sobre volatilidade. O insight real aqui é de método: o ranking de “maior salário” é sensível ao tamanho da amostra, e a leitura mais confiável vem dos estados com grande volume, como SP, MG, RS, SC, PR e RJ.',
+  },
+  {
+    headline: 'A base de participantes cresceu +36,3% em 2026, e isso pode afetar a comparação.',
+    detail:
+      'A média subiu 13,2%, mas o número de respondentes saltou de forma bem maior no mesmo ano. Quando a amostra muda tanto, parte da variação salarial pode refletir mudança de perfil de quem respondeu, e não só aumento real de salário. Vale tratar o crescimento de 2026 como um sinal, não como uma conclusão definitiva.',
+  },
+]
 
 export function InsightsSection() {
-  const { insights, dataset, year } = useDashboard()
-
-  const growthSeries = yearOverYear(dataset.averagePoints)
-  const period = periodChange(dataset.averagePoints, dataset.earliestYear, dataset.latestYear)
-  const focusSlice = dataset.slices.get(year)
-  const previousPeriod =
-    dataset.years.length > 1
-      ? periodChange(dataset.averagePoints, dataset.years[dataset.years.length - 2], dataset.latestYear)
-      : null
-
   return (
-    <Section
-      id="insights"
-      index="05 · Insights"
-      title="Insights calculados a partir do dataset"
-    >
-      <div className="stack">
-        <div className="grid grid--2-1">
-          <Panel
-            title="Leitura do período"
-            subtitle="Síntese numérica que acompanha os insights gerados."
-            actions={<ColorBar domain={{ min: dataset.averageByYear.get(dataset.earliestYear) ?? 0, max: dataset.averageByYear.get(dataset.latestYear) ?? 1 }} label="Média geral" />}
+    <Section id="insights" index="05 · Insights" title="Insights sobre o período">
+      <div className="insight-list">
+        {INSIGHTS.map((insight, index) => (
+          <article
+            className="insight"
+            key={insight.headline}
+            style={{ animationDelay: `${index * 60}ms` }}
           >
-            <div className="stat-row">
-              <div className="stat">
-                <span className="stat__label">
-                  {dataset.earliestYear} → {dataset.latestYear} · média geral
-                </span>
-                <span className="stat__value stat__value--accent">
-                  {formatCurrency(period.fromValue)} → {formatCurrency(period.toValue)}
-                </span>
-              </div>
-              <div className="stat">
-                <span className="stat__label">Variação absoluta</span>
-                <span className="stat__value">
-                  {formatCurrency(period.delta)} ({formatPercent(period.growthPct)})
-                </span>
-              </div>
-              <div className="stat">
-                <span className="stat__label">Crescimento médio anual</span>
-                <span className="stat__value">{formatPercent(period.cagrPct, false)}</span>
-              </div>
-              <div className="stat">
-                <span className="stat__label">Maior avanço anual</span>
-                <span className="stat__value">{bestYearLabel()}</span>
-              </div>
-              <div className="stat">
-                <span className="stat__label">Média em {year}</span>
-                <span className="stat__value">{formatCurrency(focusSlice?.averageSalary ?? null)}</span>
-              </div>
-              <div className="stat">
-                <span className="stat__label">Último ano isolado</span>
-                <span className="stat__value">
-                  {previousPeriod?.growthPct !== null && previousPeriod
-                    ? `${previousPeriod.fromYear}→${previousPeriod.toYear}: ${formatPercent(previousPeriod.growthPct)}`
-                    : '—'}
-                </span>
-              </div>
-            </div>
-            <div style={{ marginTop: 20 }}>
-              <YoYBarChart points={dataset.averagePoints} height={190} />
-            </div>
-          </Panel>
-
-          <Panel
-            title="Como ler estes insights"
-            subtitle="Regras aplicadas na geração do texto."
-          >
-            <div className="callout">
-              <span aria-hidden="true">◈</span>
-              <span>
-                Comparações usam apenas pares de anos em que o CSV registra o valor. Onde falta dado, o texto diz
-                “sem dado” em vez de assumir zero.
-              </span>
-            </div>
-            <div className="stat-row" style={{ marginTop: 18 }}>
-              <div className="stat">
-                <span className="stat__label">Insights gerados</span>
-                <span className="stat__value">{insights.insights.length}</span>
-              </div>
-              <div className="stat">
-                <span className="stat__label">Grupos temáticos</span>
-                <span className="stat__value">{insights.groups.length}</span>
-              </div>
-              <div className="stat">
-                <span className="stat__label">Anos analisados</span>
-                <span className="stat__value">
-                  {dataset.years.length} ({dataset.earliestYear}–{dataset.latestYear})
-                </span>
-              </div>
-              <div className="stat">
-                <span className="stat__label">Linhas de CSV lidas</span>
-                <span className="stat__value">{dataset.totalRows}</span>
-              </div>
-            </div>
-            <p className="panel__note">
-              A cor de cada card deriva da magnitude do número citado (barras, mapa, heatmap) dentro da paleta azul
-              escuro → azul claro. O rótulo no canto indica a natureza do dado: destaque, alta, queda ou observação.
-            </p>
-          </Panel>
-        </div>
-
-        {insights.groups.map((group) => (
-          <div className="insight-group" key={group.name}>
-            <div className="insight-group__head">
-              {group.name}
-              <span style={{ color: 'var(--text-3)', letterSpacing: 0, textTransform: 'none' }}>
-                {group.items.length} {group.items.length === 1 ? 'insight' : 'insights'}
-              </span>
-            </div>
-            <div className="insight-list">
-              {group.items.map((insight, index) => (
-                <article
-                  className="insight"
-                  key={insight.id}
-                  style={{
-                    ['--insight-accent' as string]: insightAccent(insight.magnitude),
-                    animationDelay: `${Math.min(index, 8) * 60}ms`,
-                  }}
-                >
-                  <h3 className="insight__headline">{insight.headline}</h3>
-                  <p className="insight__detail">{insight.detail}</p>
-                  <span className="insight__meta">{TONE_LABEL[insight.tone] ?? insight.tone}</span>
-                </article>
-              ))}
-            </div>
-          </div>
+            <h3 className="insight__headline">{insight.headline}</h3>
+            <p className="insight__detail">{insight.detail}</p>
+          </article>
         ))}
-
-        <div className="callout">
-          <span aria-hidden="true">◈</span>
-          <span>
-            <strong>Limite de interpretação.</strong> Os CSVs trazem médias salariais agregadas por ano, categoria,
-            linguagem e estado. Eles não informam causa, distribuição individual, tamanho de amostra por célula nem
-            correção por inflação. Tudo acima é uma leitura descritiva desses agregados.
-          </span>
-        </div>
       </div>
     </Section>
   )
-
-  function bestYearLabel(): string {
-    if (!growthSeries.length) return '—'
-    const best = growthSeries.reduce((max, item) => ((item.pct ?? 0) > (max.pct ?? 0) ? item : max), growthSeries[0])
-    return `${best.previousYear}→${best.year}: ${formatPercent(best.pct)}`
-  }
 }

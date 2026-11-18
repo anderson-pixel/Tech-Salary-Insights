@@ -4,11 +4,11 @@ import { Section } from '../components/Section'
 import { BrazilMap, type MapValue } from '../components/charts/BrazilMap'
 import { LineChartPanel } from '../components/charts/LineChartPanel'
 import { MagnitudeBars } from '../components/charts/MagnitudeBars'
-import { ColorBar, SeriesLegend } from '../components/Legend'
+import { SeriesLegend } from '../components/Legend'
 import { YearSelector } from '../components/YearSelector'
 import { useDashboard } from '../state/DashboardContext'
 import { domainOfPoints, periodChange, previousYear, statesForYear } from '../lib/analysis'
-import { magnitudeColor, withAlpha } from '../lib/color'
+import { magnitudeColor, withAlpha, type NumericDomain } from '../lib/color'
 import { formatCurrency, formatInteger, formatPercent } from '../lib/format'
 import { BRAZIL_MAP } from '../data/brazilStates'
 
@@ -39,6 +39,15 @@ export function StatesSection() {
     [states],
   )
 
+  const topStates = useMemo(() => ranking.slice(0, 6), [ranking])
+
+  const focusDomain = useMemo<NumericDomain>(() => {
+    const values = topStates
+      .map((state) => state.values.get(year)?.salary)
+      .filter((value): value is number => typeof value === 'number')
+    return values.length ? { min: Math.min(...values), max: Math.max(...values) } : { min: 0, max: 1 }
+  }, [topStates, year])
+
   const growths = useMemo(
     () =>
       states
@@ -55,15 +64,15 @@ export function StatesSection() {
 
   const topSeries = useMemo(
     () =>
-      ranking.slice(0, 6).map((state) => ({
+      topStates.map((state) => ({
         key: state.uf,
         label: `${state.name} (${state.uf})`,
-        color: magnitudeColor(state.values.get(year)?.salary ?? null, domain),
+        color: magnitudeColor(state.values.get(year)?.salary ?? null, focusDomain),
         points: state.points,
         width: selectedState === state.uf ? 3.4 : 2.2,
         dimmed: Boolean(selectedState) && selectedState !== state.uf,
       })),
-    [ranking, selectedState, year, domain],
+    [topStates, selectedState, year, focusDomain],
   )
 
   if (!states.length) {
@@ -91,7 +100,6 @@ export function StatesSection() {
           <Panel
             title={`Mapa salarial em ${year}`}
             subtitle={`${ranking.length} de ${states.length} estados com dado neste ano.Estados sem registro aparecem em cinza tracejado.`}
-            actions={<ColorBar domain={domain} label="Média salarial" />}
           >
             <BrazilMap
               values={mapValues}
@@ -180,13 +188,15 @@ export function StatesSection() {
 
             <Panel title={`Top 6 estados em ${year}`} subtitle="Clique para selecionar e destacar no gráfico.">
               <MagnitudeBars
-                entries={ranking.slice(0, 6).map((state) => ({
+                entries={topStates.map((state) => ({
                   key: state.uf,
                   label: `${state.uf} · ${state.name}`,
                   value: state.values.get(year)?.salary ?? null,
                   previous: prev ? (state.values.get(prev)?.salary ?? null) : null,
                 }))}
                 domain={domain}
+                colorDomain={focusDomain}
+                easing="linear"
                 selectedKey={selectedState}
                 onSelect={(uf) => setSelectedState(selectedState === uf ? null : uf)}
                 compareLabel={`vs ${prev ?? '—'}`}
@@ -218,7 +228,7 @@ export function StatesSection() {
                       {
                         key: selected.uf,
                         label: `${selected.name} (${selected.uf})`,
-                        color: magnitudeColor(selected.values.get(year)?.salary ?? null, domain),
+                        color: magnitudeColor(selected.values.get(year)?.salary ?? null, focusDomain),
                         points: selected.points,
                         width: 3.4,
                       },

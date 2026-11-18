@@ -15,6 +15,7 @@ interface MagnitudeBarsProps {
   entries: BarEntry[]
   unit?: Unit
   domain?: NumericDomain
+  colorDomain?: NumericDomain
   easing?: 'linear' | 'sqrt'
   onSelect?: (key: string) => void
   selectedKey?: string | null
@@ -28,6 +29,7 @@ export function MagnitudeBars({
   entries,
   unit = 'currency',
   domain,
+  colorDomain,
   easing = 'sqrt',
   onSelect,
   selectedKey = null,
@@ -48,6 +50,7 @@ export function MagnitudeBars({
     max: max ?? Math.max(...values, 1),
   }
   const ceiling = Math.max(max ?? 0, resolvedDomain.max, 1)
+  const colorScale = colorDomain ?? resolvedDomain
 
   return (
     <div className="bars">
@@ -70,7 +73,7 @@ export function MagnitudeBars({
                 className="bar-row__swatch"
                 style={{
                   ['--bar-color' as string]: hasValue
-                    ? magnitudeColor(entry.value as number, resolvedDomain, easing)
+                    ? magnitudeColor(entry.value as number, colorScale, easing)
                     : 'var(--no-data)',
                 }}
               />
@@ -85,7 +88,7 @@ export function MagnitudeBars({
                   className="bar-row__fill"
                   style={{
                     width: hasValue ? `${Math.max(ratio * 100, 1.5)}%` : '0%',
-                    background: hasValue ? magnitudeColor(entry.value as number, resolvedDomain, easing) : 'transparent',
+                    background: hasValue ? magnitudeColor(entry.value as number, colorScale, easing) : 'transparent',
                   }}
                 />
               </span>

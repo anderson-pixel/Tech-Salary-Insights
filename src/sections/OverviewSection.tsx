@@ -144,10 +144,16 @@ export function OverviewSection() {
             format={(value) => formatPercent(value)}
             caption={
               seniorityGrowth
-                ? `${seniorityGrowth.series.label === 'Outro' ? 'Outro(Techlead)' : seniorityGrowth.series.label} · ${formatCurrency(seniorityGrowth.change.fromValue)} → ${formatCurrency(seniorityGrowth.change.toValue)}.`
+                ? `Série “${seniorityGrowth.series.label}” · ${formatCurrency(seniorityGrowth.change.fromValue)} → ${formatCurrency(seniorityGrowth.change.toValue)}.`
                 : 'Sem dados de senioridade.'
             }
-            footer={<span>Entre {earliestYear} e {latestYear}</span>}
+            footer={
+              seniorityGrowth?.change.fromYear != null && seniorityGrowth.change.toYear != null ? (
+                <span>
+                  Entre {seniorityGrowth.change.fromYear} e {seniorityGrowth.change.toYear}
+                </span>
+              ) : null
+            }
           />
           <KpiCard
             index={5}
@@ -166,6 +172,14 @@ export function OverviewSection() {
             }
           />
         </div>
+
+        <p className="panel__note">
+          <strong>Senioridade — leitura dos cards:</strong> “Maior salário” mostra o valor de {year} da categoria
+          renomeada “Outro (Especialista, Tech Lead, Principal)” ({formatCurrency(seniorityLeader)}). “Maior
+          crescimento” compara a série “Outro” de {seniorityGrowth?.change.fromYear ?? '—'} a{' '}
+          {seniorityGrowth?.change.toYear ?? '—'}, que termina em {formatCurrency(seniorityGrowth?.change.toValue)}.
+          São séries e períodos diferentes, e não a mesma métrica.
+        </p>
 
         <div className="grid grid--2-1">
           <Panel
