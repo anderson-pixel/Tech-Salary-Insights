@@ -2,24 +2,24 @@ import { Section } from '../components/Section'
 
 const INSIGHTS = [
   {
-    headline: 'O salário praticamente dobrou, mas o ritmo desacelerou e voltou a acelerar de forma irregular.',
+    headline: 'O salário quase dobrou, mas não foi em ritmo constante.',
     detail:
-      'A média foi de R$ 5.420 para R$ 10.816 (+99,6%, CAGR de 14,8%). O grosso do ganho veio cedo: +38,4% em 2022, depois uma queda forte do ritmo (+10,0%, +5,4%, +9,9%) e uma retomada em 2026 (+13,2%). A história não é de crescimento linear, e sim de um grande salto pós-2021 seguido de um platô de três anos.',
+      'A média saiu de R$ 5.420 pra R$ 10.816 (+99,6%, CAGR de 14,8%). Só que o grosso do ganho veio logo no começo: +38,4% em 2022. Depois disso, três anos de crescimento mais morno (+10,0%, +5.4% e +9,9%) e uma retomada em 2026 (+13,2%). Ou seja, foi um salto grande seguido de um platô, e não uma subida linear.',
   },
   {
-    headline: 'As senioridades mais altas cresceram mais, o que sugere aumento da desigualdade interna.',
+    headline: 'As senioridades mais altas cresceram mais.',
     detail:
-      'Techlead (R$ 20.602 em 2026) teve a maior alta do período: +120,6%, de R$ 8.745 para R$ 19.290 na comparação que o dashboard faz. Esse segmento paga quase o dobro da média geral. Vale destacar que a liderança técnica é onde o mercado mais valoriza o profissional.',
+      'Techlead é a senioridade que mais valorizou: +120,6%, indo de R$ 8.745 pra R$ 19.290 na comparação do dashboard. Em 2026 esse grupo chega a R$ 20.602, quase o dobro da média geral. Isso sugere que a distância entre as senioridades está aumentando.',
   },
   {
-    headline: 'O mapa salarial se achatou: o Brasil ficou mais homogêneo, e o “Sudeste premium” perdeu força.',
+    headline: 'o Brasil ficou mais homogêneo, e o “Sudeste premium” perdeu força.',
     detail:
-      'A diferença entre a maior e a menor média estadual é de apenas 1,3x em 2026, e SP, historicamente referência, foi o estado que menos cresceu (+75,9%, com 5.274 participantes). Já os estados do Norte e Nordeste puxaram o crescimento: RO (+276,9%), RN (+206,8%), SE (+182,4%). Isso é coerente com a consolidação do trabalho remoto, que permite ao profissional de um estado menor receber salário de empresa de outro.',
+      'A diferença entre o estado que mais paga e o que menos paga é de só 1,3x em 2026. e São Paulo, que sempre foi a referência, foi o estado que menos cresceu (+75,9%, com 5.274 participantes), enquanto Norte e Nordeste puxaram a alta: RO (+276,9%), RN (+206,8%) e SE (+182,4%). Essa métrica faz sentido com o avanço do trabalho remoto.',
   },
   {
-    headline: 'O topo do ranking de 2026 é de estados pequenos, o que exige cautela.',
+    headline: 'Alguns dos estados no topo tem poucas respostas.',
     detail:
-      'MS lidera (R$ 11.810) com só 176 participantes, e TO está em 3º com 60. Rondônia, líder de crescimento, tem 70 respostas e Roraima apenas 10. O próprio dashboard avisa sobre volatilidade. O insight real aqui é de método: o ranking de “maior salário” é sensível ao tamanho da amostra, e a leitura mais confiável vem dos estados com grande volume, como SP, MG, RS, SC, PR e RJ.',
+      'MS aparece em primeiro lugar, com R$ 11.810, mas tem apenas 176 participantes. TO, que ocupa a 3ª posição, tem só 60. O mesmo vale para Rondônia, que lidera o crescimento com 70 respostas, e Roraima, com apenas 10. Para uma leitura mais confiável, vale olhar os estados com muito volume: SP, MG, RS, SC, PR e RJ.',
   },
   {
     headline: 'A base de participantes cresceu +36,3% em 2026, e isso pode afetar a comparação.',
