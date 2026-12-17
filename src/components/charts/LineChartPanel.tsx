@@ -53,6 +53,17 @@ function buildRows(series: LineSeries[], years: Year[]): ChartRow[] {
   })
 }
 
+function spreadLabels(entries: { key: string; y: number }[], minGap = 16): Map<string, number> {
+  const positions = new Map<string, number>()
+  let previous = -Infinity
+  for (const entry of [...entries].sort((a, b) => a.y - b.y)) {
+    const y = Math.max(entry.y, previous + minGap)
+    positions.set(entry.key, y)
+    previous = y
+  }
+  return positions
+}
+
 function paddedDomain(series: LineSeries[]): [number, number] {
   const points = series.flatMap((item) => item.points)
   const domain = domainOfPoints(points)
@@ -83,6 +94,7 @@ export function LineChartPanel({
 
   const rows = useMemo(() => buildRows(series, years), [series, years])
   const domain = useMemo(() => paddedDomain(series), [series])
+  const labelBaselines = new Map<number, { key: string; y: number }[]>()
 
   const labelMode: 'all' | 'last' | 'none' =
     valueLabels ??
@@ -99,7 +111,7 @@ export function LineChartPanel({
   return (
     <div className="chart-frame" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={rows} margin={{ top: 28, right: 26, bottom: 8, left: 4 }}>
+        <LineChart data={rows} margin={{ top: 28, right: 66, bottom: 8, left: 4 }}>
           <defs>
             {series
               .filter((item) => item.area)
@@ -221,10 +233,17 @@ export function LineChartPanel({
                       if (typeof value !== 'number') return null
                       const isLast = index === rows.length - 1
                       if (labelMode === 'last' && !isLast) return null
+                      const baseline = y - 12
+                      const entries = labelBaselines.get(index) ?? []
+                      const existing = entries.find((entry) => entry.key === item.key)
+                      if (existing) existing.y = baseline
+                      else entries.push({ key: item.key, y: baseline })
+                      labelBaselines.set(index, entries)
+                      const labelY = spreadLabels(entries).get(item.key) ?? baseline
                       return (
                         <text
                           x={x}
-                          y={y - 12}
+                          y={labelY}
                           textAnchor="middle"
                           fontSize={11}
                           fontWeight={620}

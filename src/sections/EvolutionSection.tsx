@@ -7,7 +7,7 @@ import { YearSelector } from '../components/YearSelector'
 import { LineChartPanel } from '../components/charts/LineChartPanel'
 import { SlopePanel } from '../components/charts/SlopePanel'
 import { ValueTable } from '../components/charts/ValueTable'
-import { SeriesLegend, ColorBar } from '../components/Legend'
+import { ColorBar } from '../components/Legend'
 import { useDashboard } from '../state/DashboardContext'
 import { buildEvolutionViews, type EvolutionItem } from '../lib/evolution'
 import { clampSelection, domainOfPoints, periodChange, toggleSelection, valueAt } from '../lib/analysis'
@@ -163,7 +163,6 @@ export function EvolutionSection() {
     [selectedItems, focusDomain.min, focusDomain.max],
   )
 
-  const legendEntries = chartSeries.map((item) => ({ key: item.key, label: item.label, color: item.color }))
   const valueDomain = useMemo(
     () => domainOfPoints(view.items.flatMap((item) => item.points), 0),
     [view.items],
@@ -309,17 +308,6 @@ export function EvolutionSection() {
             tooltipTitle={view.label.toLowerCase()}
           />
 
-          <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 16, alignItems: 'center' }}>
-            <SeriesLegend entries={legendEntries} />
-            <ColorBar domain={focusDomain} label={`${view.label} — menor = ciano, maior = escuro`} />
-          </div>
-
-          {selectedItems.length <= 3 ? null : (
-            <p className="panel__note">
-              Com mais de três séries, o gráfico rotula o último ponto de cada uma. Use “⌗” para rotular todos os anos ou a
-              tabela abaixo para leitura completa.
-            </p>
-          )}
         </Panel>
 
         <div className="grid grid--2-1">
