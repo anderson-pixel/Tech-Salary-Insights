@@ -1,5 +1,5 @@
 import { formatCurrency, formatDecimal1, formatDeltaCurrency, formatInteger, formatPercent, pluralize } from './format'
-import { normalizeToDomain } from './color'
+import { normalizeToDomain, sequentialColor } from './color'
 import type { NumericDomain } from './color'
 import { growthRanking, periodChange, rankByYear, stateChange, statesForYear, valueAt, yearOverYear } from './analysis'
 import type { PeriodChange } from './analysis'
@@ -442,5 +442,5 @@ export function buildInsights(dataset: Dataset): InsightBundle {
 }
 
 export function insightAccent(magnitude: number, domain: NumericDomain = { min: 0, max: 1 }): string {
-  return `var(--accent-${Math.round(normalizeToDomain(magnitude, domain) * 5)})`
+  return sequentialColor(normalizeToDomain(magnitude, domain))
 }

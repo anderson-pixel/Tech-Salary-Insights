@@ -26,7 +26,7 @@ export function Heatmap({
   domain,
   unit = 'currency',
   focusYear = null,
-  easing = 'sqrt',
+  easing = 'linear',
   onSelect,
   selectedKey = null,
   rowLabel = 'Item',

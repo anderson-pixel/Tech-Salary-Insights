@@ -25,7 +25,7 @@ export function SlopePanel({ entries, domain, unit = 'currency', fromYear, toYea
   }
 
   const ceiling = Math.max(domain.max, 1)
-  const toRatio = (value: number) => normalizeToDomain(value, { min: 0, max: ceiling }, 'sqrt') * 100
+  const toRatio = (value: number) => normalizeToDomain(value, { min: 0, max: ceiling }, 'linear') * 100
 
   return (
     <div className="slope">

@@ -27,7 +27,7 @@ export function ValueTable({
   domain,
   unit = 'currency',
   focusYear = null,
-  easing = 'sqrt',
+  easing = 'linear',
   growthLabel = 'Crescimento',
 }: ValueTableProps) {
   if (!rows.length) {
@@ -58,15 +58,16 @@ export function ValueTable({
               </th>
               {years.map((year) => {
                 const value = row.values.get(year) ?? null
+                const color = value === null ? null : magnitudeColor(value, domain, easing)
                 return (
                   <td key={year} className={year === focusYear ? 'is-focus' : value === null ? 'table__empty' : ''}>
                     {value === null ? (
                       '—'
                     ) : (
-                      <span className="table__cell">
+                      <span className="table__cell" style={{ color: color ?? undefined }}>
                         <span
                           className="table__dot"
-                          style={{ background: magnitudeColor(value, domain, easing) }}
+                          style={{ background: color ?? undefined }}
                         />
                         {formatNumber(value, unit)}
                       </span>

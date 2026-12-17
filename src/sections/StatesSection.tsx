@@ -7,7 +7,7 @@ import { MagnitudeBars } from '../components/charts/MagnitudeBars'
 import { SeriesLegend } from '../components/Legend'
 import { YearSelector } from '../components/YearSelector'
 import { useDashboard } from '../state/DashboardContext'
-import { domainOfPoints, periodChange, previousYear, statesForYear } from '../lib/analysis'
+import { domainOfValues, periodChange, previousYear, statesForYear } from '../lib/analysis'
 import { magnitudeColor, withAlpha, type NumericDomain } from '../lib/color'
 import { formatCurrency, formatInteger, formatPercent } from '../lib/format'
 import { BRAZIL_MAP } from '../data/brazilStates'
@@ -34,10 +34,10 @@ export function StatesSection() {
     [states, year, prev],
   )
 
-  const domain = useMemo(
-    () => domainOfPoints(states.flatMap((state) => state.points), 0.02),
-    [states],
-  )
+  const domain = useMemo(() => {
+    const values = states.map((state) => state.values.get(year)?.salary).filter((value): value is number => typeof value === 'number')
+    return domainOfValues(values, 0)
+  }, [states, year])
 
   const topStates = useMemo(() => ranking.slice(0, 6), [ranking])
 
@@ -59,7 +59,7 @@ export function StatesSection() {
 
   const growthDomain = useMemo(() => {
     const values = growths.map((entry) => entry.change.growthPct ?? 0)
-    return { min: Math.min(0, ...values), max: Math.max(1, ...values) }
+    return values.length ? { min: Math.min(...values), max: Math.max(...values) } : { min: 0, max: 1 }
   }, [growths])
 
   const topSeries = useMemo(
@@ -92,7 +92,7 @@ export function StatesSection() {
       id="estados"
       index="04 · Estados"
       title="Análise geográfica por estado"
-      description="O mapa usa o gradiente azul escuro → azul claro para representar a magnitude do salário no ano em foco. Clique em um estado para acompanhar sua trajetória individual."
+      description="O mapa usa um espectro de #00FFFF (menor salário) a #002366 (maior salário) no ano em foco. Clique em um estado para acompanhar sua trajetória individual."
       tools={<YearSelector compact showSlider={false} />}
     >
       <div className="stack">
@@ -162,7 +162,10 @@ export function StatesSection() {
                 <div className="stat-row">
                   <div className="stat">
                     <span className="stat__label">Maior média em {year}</span>
-                    <span className="stat__value stat__value--accent">
+                    <span
+                      className="stat__value stat__value--accent"
+                      style={{ color: '#ffffff', background: 'none', WebkitTextFillColor: '#ffffff' }}
+                    >
                       {topState ? `${topState.name} · ${formatCurrency(topState.values.get(year)?.salary ?? null)}` : '—'}
                     </span>
                   </div>

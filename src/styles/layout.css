@@ -109,7 +109,7 @@
 .footer__link {
   color: var(--accent-5);
   text-decoration: underline;
-  text-decoration-color: rgba(143, 200, 248, 0.4);
+  text-decoration-color: rgba(0, 255, 255, 0.4);
   text-underline-offset: 3px;
   transition: color var(--dur-fast) var(--ease), text-decoration-color var(--dur-fast) var(--ease);
 }

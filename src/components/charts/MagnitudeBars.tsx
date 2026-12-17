@@ -30,7 +30,7 @@ export function MagnitudeBars({
   unit = 'currency',
   domain,
   colorDomain,
-  easing = 'sqrt',
+  easing = 'linear',
   onSelect,
   selectedKey = null,
   showDelta = true,
@@ -50,7 +50,10 @@ export function MagnitudeBars({
     max: max ?? Math.max(...values, 1),
   }
   const ceiling = Math.max(max ?? 0, resolvedDomain.max, 1)
-  const colorScale = colorDomain ?? resolvedDomain
+  const valueDomain: NumericDomain = values.length
+    ? { min: Math.min(...values), max: Math.max(...values) }
+    : { min: 0, max: 1 }
+  const colorScale = colorDomain ?? valueDomain
 
   return (
     <div className="bars">
@@ -92,7 +95,16 @@ export function MagnitudeBars({
                   }}
                 />
               </span>
-              <span className="bar-row__value">{hasValue ? render(entry.value as number) : '—'}</span>
+              <span
+                className="bar-row__value"
+                style={
+                  hasValue
+                    ? { color: magnitudeColor(entry.value as number, colorScale, easing) }
+                    : undefined
+                }
+              >
+                {hasValue ? render(entry.value as number) : '—'}
+              </span>
               {showDelta && delta !== null ? (
                 <span className="bar-row__delta">
                   {compareLabel ? `${compareLabel} ` : ''}

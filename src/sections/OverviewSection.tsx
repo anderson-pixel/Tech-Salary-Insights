@@ -9,7 +9,7 @@ import { ColorBar } from '../components/Legend'
 import { useDashboard } from '../state/DashboardContext'
 import { growthRanking, periodChange, previousYear, rankByYear, statesForYear, valueAt } from '../lib/analysis'
 import { formatCurrency, formatInteger, formatPercent } from '../lib/format'
-import { magnitudeColor, sequentialColor, withAlpha } from '../lib/color'
+import { magnitudeColor, withAlpha } from '../lib/color'
 import { domainOfPoints } from '../lib/analysis'
 
 export function OverviewSection() {
@@ -40,7 +40,7 @@ export function OverviewSection() {
       {
         key: 'media-geral',
         label: 'Média geral ponderada',
-        color: sequentialColor(0.72),
+        color: magnitudeColor(average, domainOfPoints(dataset.averagePoints)),
         points: dataset.averagePoints,
         area: true,
         width: 3,
@@ -176,7 +176,7 @@ export function OverviewSection() {
         <p className="panel__note">
           <strong>Senioridade — leitura dos cards:</strong> “Maior salário” mostra o valor de {year} da categoria
           renomeada “Outro (Especialista, Tech Lead, Principal)” ({formatCurrency(seniorityLeader)}). “Maior
-          crescimento” compara a série “Outro” de {seniorityGrowth?.change.fromYear ?? '—'} a{' '}
+          crescimento” compara a série “{seniorityGrowth?.series.label ?? '—'}” de {seniorityGrowth?.change.fromYear ?? '—'} a{' '}
           {seniorityGrowth?.change.toYear ?? '—'}, que termina em {formatCurrency(seniorityGrowth?.change.toValue)}.
           São séries e períodos diferentes, e não a mesma métrica.
         </p>
@@ -205,7 +205,10 @@ export function OverviewSection() {
               </div>
               <div className="stat">
                 <span className="stat__label">Maior média estadual em {year}</span>
-                <span className="stat__value stat__value--accent">
+                <span
+                  className="stat__value stat__value--accent"
+                  style={{ color: '#ffffff', background: 'none', WebkitTextFillColor: '#ffffff' }}
+                >
                   {stateLeader ? `${stateLeader.uf} · ${formatCurrency(stateLeaderValue)}` : '—'}
                 </span>
               </div>

@@ -28,10 +28,13 @@ export function YoYBarChart({ points, height = 220, accentFrom = 0 }: YoYBarChar
     return <div className="empty-state">Série curta demais para calcular variação anual.</div>
   }
 
+  const positivePcts = rows.map((row) => row.pct).filter((pct) => pct >= 0)
   const maxValue = Math.max(...rows.map((row) => row.pct), accentFrom, 1)
   const minValue = Math.min(...rows.map((row) => row.pct), 0)
   const pad = (maxValue - minValue) * 0.28 || 5
-  const colorDomain = { min: 0, max: maxValue }
+  const colorDomain = positivePcts.length
+    ? { min: Math.min(...positivePcts), max: Math.max(...positivePcts) }
+    : { min: 0, max: 1 }
 
   return (
     <div className="chart-frame" style={{ height }}>

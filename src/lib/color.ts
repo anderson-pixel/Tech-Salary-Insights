@@ -1,15 +1,8 @@
 export type Rgb = readonly [number, number, number]
 
 export const SEQUENTIAL_STOPS: readonly string[] = [
-  '#0A1B3D',
-  '#0E2A5C',
-  '#12407F',
-  '#1757A8',
-  '#1F71CE',
-  '#2F8FE4',
-  '#54AAF0',
-  '#8FC8F8',
-  '#BFE0FD',
+  '#00FFFF',
+  '#002366',
 ]
 
 export const NEGATIVE_COLOR = '#0E2A5C'
@@ -46,16 +39,11 @@ const toLinear = (channel: number) => {
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
 }
 
-const toGamma = (channel: number) => {
-  const c = channel <= 0.0031308 ? channel * 12.92 : 1.055 * channel ** (1 / 2.4) - 0.055
-  return Math.max(0, Math.min(255, c * 255))
-}
-
-function mixLinear(a: Rgb, b: Rgb, t: number): Rgb {
+function mixChannels(a: Rgb, b: Rgb, t: number): Rgb {
   return [
-    toGamma(toLinear(a[0]) + (toLinear(b[0]) - toLinear(a[0])) * t),
-    toGamma(toLinear(a[1]) + (toLinear(b[1]) - toLinear(a[1])) * t),
-    toGamma(toLinear(a[2]) + (toLinear(b[2]) - toLinear(a[2])) * t),
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t,
   ]
 }
 
@@ -65,7 +53,7 @@ function sampleRgb(stops: readonly string[], t: number): Rgb {
   if (segments <= 0) return hexToRgb(stops[0] ?? '#000000')
   const scaled = clamped * segments
   const index = Math.min(segments - 1, Math.floor(scaled))
-  return mixLinear(hexToRgb(stops[index]), hexToRgb(stops[index + 1]), scaled - index)
+  return mixChannels(hexToRgb(stops[index]), hexToRgb(stops[index + 1]), scaled - index)
 }
 
 export function sampleScale(stops: readonly string[], t: number): string {

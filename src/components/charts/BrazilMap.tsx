@@ -30,7 +30,7 @@ export function BrazilMap({
   domain,
   year,
   unit = 'currency',
-  easing = 'sqrt',
+  easing = 'linear',
   selectedUf = null,
   onSelect,
 }: BrazilMapProps) {

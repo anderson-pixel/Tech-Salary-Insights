@@ -99,7 +99,7 @@ function buildItems(dataset: Dataset, year: Year) {
     {
       key: 'seniority',
       label: 'Senioridade',
-      description: 'Ordenado pela média do ano em foco: azul mais claro indica maior média. Níveis ausentes do CSV não são estimados.',
+      description: 'Ordenado pela média do ano em foco: menor média em ciano e maior em azul escuro. Níveis ausentes do CSV não são estimados.',
       items: dimensionItems('seniority'),
       defaultSelected: 99,
     },
@@ -311,7 +311,7 @@ export function EvolutionSection() {
 
           <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 16, alignItems: 'center' }}>
             <SeriesLegend entries={legendEntries} />
-            <ColorBar domain={focusDomain} label={`${view.label} · maior = mais claro`} />
+            <ColorBar domain={focusDomain} label={`${view.label} — menor = ciano, maior = escuro`} />
           </div>
 
           {selectedItems.length <= 3 ? null : (
@@ -353,7 +353,10 @@ export function EvolutionSection() {
               </div>
               <div className="stat">
                 <span className="stat__label">Salário em {compareTo}</span>
-                <span className="stat__value stat__value--accent">
+                <span
+                  className="stat__value stat__value--accent"
+                  style={{ color: '#ffffff', background: 'none', WebkitTextFillColor: '#ffffff' }}
+                >
                   {comparison[0]?.to != null ? formatNumber(comparison[0].to, selectedItems[0]?.unit) : '—'}
                 </span>
               </div>
@@ -411,8 +414,9 @@ export function EvolutionSection() {
 
         <Panel
           title="Tabela de valores por ano"
-          subtitle="Todos os valores do recorte, com crescimento total e CAGR. Células sem dado aparecem como traço."
-          note="A tabela cobre todos os itens da dimensão, não apenas os ligados no gráfico."
+          subtitle="Todos os valores do recorte, com crescimento total e CAGR. CǸlulas sem dado aparecem como tra\xE7\xE3o."
+          note="A tabela cobre todos os itens da dimens\xE7\xE3o, n\xE3o apenas os ligados no gr\xE1fico."
+          actions={<ColorBar domain={valueDomain} label="Espectro da tabela" />}
         >
           <ValueTable
             rows={tableRows}

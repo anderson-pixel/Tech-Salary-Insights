@@ -266,6 +266,7 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex: 0 0 auto;
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
 .bar-row__delta {
@@ -396,7 +397,7 @@
   position: relative;
   height: 30px;
   border-radius: 8px;
-  background: linear-gradient(90deg, rgba(14, 42, 92, 0.5), rgba(143, 200, 248, 0.14));
+  background: linear-gradient(90deg, rgba(14, 42, 92, 0.5), rgba(0, 255, 255, 0.14));
 }
 
 .slope__bar {
