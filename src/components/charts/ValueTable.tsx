@@ -1,4 +1,3 @@
-import { magnitudeColor, type NumericDomain } from '../../lib/color'
 import { formatNumber, formatPercent } from '../../lib/format'
 import type { Unit, Year } from '../../lib/types'
 
@@ -14,20 +13,16 @@ export interface TableRow {
 interface ValueTableProps {
   rows: TableRow[]
   years: Year[]
-  domain: NumericDomain
   unit?: Unit
   focusYear?: Year | null
-  easing?: 'linear' | 'sqrt'
   growthLabel?: string
 }
 
 export function ValueTable({
   rows,
   years,
-  domain,
   unit = 'currency',
   focusYear = null,
-  easing = 'linear',
   growthLabel = 'Crescimento',
 }: ValueTableProps) {
   if (!rows.length) {
@@ -58,16 +53,15 @@ export function ValueTable({
               </th>
               {years.map((year) => {
                 const value = row.values.get(year) ?? null
-                const color = value === null ? null : magnitudeColor(value, domain, easing)
                 return (
                   <td key={year} className={year === focusYear ? 'is-focus' : value === null ? 'table__empty' : ''}>
                     {value === null ? (
                       '—'
                     ) : (
-                      <span className="table__cell" style={{ color: color ?? undefined }}>
+                      <span className="table__cell" style={{ color: row.color }}>
                         <span
                           className="table__dot"
-                          style={{ background: color ?? undefined }}
+                          style={{ background: row.color }}
                         />
                         {formatNumber(value, unit)}
                       </span>

@@ -41,16 +41,44 @@ interface LineChartPanelProps {
   valueLabels?: 'all' | 'last' | 'none'
   yTickWidth?: number
   connectNulls?: boolean
+  extendEdges?: boolean
 }
 
-function buildRows(series: LineSeries[], years: Year[]): ChartRow[] {
-  return years.map((year) => {
+function buildRows(series: LineSeries[], years: Year[], extendEdges = false): { chartRows: ChartRow[]; displayRows: ChartRow[]; carried: Set<string> } {
+  const carried = new Set<string>()
+  const chartRows = years.map((year) => {
     const row: ChartRow = { year }
     for (const item of series) {
-      row[item.key] = item.points.find((point) => point.year === year)?.value ?? null
+      const direct = item.points.find((point) => point.year === year)?.value
+      if (typeof direct === 'number') {
+        row[item.key] = direct
+        continue
+      }
+      const known = item.points.filter((point) => typeof point.value === 'number')
+      if (!extendEdges || known.length === 0) {
+        row[item.key] = null
+        continue
+      }
+      const before = [...known].reverse().find((point) => point.year <= year)
+      const after = known.find((point) => point.year >= year)
+      const carriedPoint = before ?? after
+      if (!carriedPoint || carriedPoint.year === year) {
+        row[item.key] = null
+        continue
+      }
+      row[item.key] = carriedPoint.value
+      carried.add(`${item.key}:${year}`)
     }
     return row
   })
+  const displayRows = chartRows.map((row) => {
+    const display: ChartRow = { year: row.year }
+    for (const [key, value] of Object.entries(row)) {
+      if (key !== 'year' && !carried.has(`${key}:${row.year}`)) display[key] = value
+    }
+    return display
+  })
+  return { chartRows, displayRows, carried }
 }
 
 function spreadLabels(entries: { key: string; y: number }[], minGap = 16): Map<string, number> {
@@ -84,6 +112,7 @@ export function LineChartPanel({
   valueLabels,
   yTickWidth = 74,
   connectNulls = false,
+  extendEdges = false,
 }: LineChartPanelProps) {
   const gradientId = useId().replace(/:/g, '')
   const years = useMemo(() => {
@@ -92,7 +121,10 @@ export function LineChartPanel({
     return [...set].sort((a, b) => a - b)
   }, [series])
 
-  const rows = useMemo(() => buildRows(series, years), [series, years])
+  const { chartRows, displayRows, carried } = useMemo(
+    () => buildRows(series, years, extendEdges),
+    [series, years, extendEdges],
+  )
   const domain = useMemo(() => paddedDomain(series), [series])
   const labelBaselines = new Map<number, { key: string; y: number }[]>()
 
@@ -111,7 +143,7 @@ export function LineChartPanel({
   return (
     <div className="chart-frame" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={rows} margin={{ top: 28, right: 66, bottom: 8, left: 4 }}>
+        <LineChart data={chartRows} margin={{ top: 28, right: 84, bottom: 8, left: 4 }}>
           <defs>
             {series
               .filter((item) => item.area)
@@ -156,7 +188,7 @@ export function LineChartPanel({
             cursor={{ stroke: 'rgba(96,165,250,0.3)', strokeWidth: 1 }}
             content={
               <ChartTooltip
-                rows={rows}
+                rows={displayRows}
                 unit={unit}
                 entries={series.map((item) => ({ key: item.key, label: item.label, color: item.color }))}
                 participantsByYear={participantsByYear}
@@ -202,7 +234,9 @@ export function LineChartPanel({
                     index: number
                   }
                   const value = payload?.[item.key]
-                  if (typeof value !== 'number') return <g key={`${item.key}-${index}`} />
+                  if (typeof value !== 'number' || carried.has(`${item.key}:${payload?.year}`)) {
+                    return <g key={`${item.key}-${index}`} />
+                  }
                   return (
                     <circle
                       key={`${item.key}-${index}`}
@@ -231,7 +265,7 @@ export function LineChartPanel({
                         index: number
                       }
                       if (typeof value !== 'number') return null
-                      const isLast = index === rows.length - 1
+                      const isLast = index === chartRows.length - 1
                       if (labelMode === 'last' && !isLast) return null
                       const baseline = y - 12
                       const entries = labelBaselines.get(index) ?? []
@@ -240,11 +274,12 @@ export function LineChartPanel({
                       else entries.push({ key: item.key, y: baseline })
                       labelBaselines.set(index, entries)
                       const labelY = spreadLabels(entries).get(item.key) ?? baseline
+                      const anchorEnd = labelMode === 'last' || series.length > 2
                       return (
                         <text
-                          x={x}
+                          x={anchorEnd ? x + 6 : x}
                           y={labelY}
-                          textAnchor="middle"
+                          textAnchor={anchorEnd ? 'start' : 'middle'}
                           fontSize={11}
                           fontWeight={620}
                           fill={item.color}

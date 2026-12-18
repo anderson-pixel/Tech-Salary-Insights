@@ -7,13 +7,26 @@ import { YearSelector } from '../components/YearSelector'
 import { LineChartPanel } from '../components/charts/LineChartPanel'
 import { SlopePanel } from '../components/charts/SlopePanel'
 import { ValueTable } from '../components/charts/ValueTable'
-import { ColorBar } from '../components/Legend'
 import { useDashboard } from '../state/DashboardContext'
 import { buildEvolutionViews, type EvolutionItem } from '../lib/evolution'
 import { clampSelection, domainOfPoints, periodChange, toggleSelection, valueAt } from '../lib/analysis'
-import { magnitudeColor } from '../lib/color'
 import { formatDeltaCurrency, formatNumber, formatPercent } from '../lib/format'
 import type { Dataset, Year } from '../lib/types'
+
+const EVOLUTION_PALETTE = [
+  '#03A777',
+  '#2862D6',
+  '#E2136A',
+  '#CC00FF',
+  '#F85A28',
+  '#00008B',
+  '#008080',
+  '#DAA520',
+  '#A0522D',
+  '#8B0000',
+  '#4B0082',
+  '#DC143C',
+] as const
 
 function toItem(
   key: string,
@@ -130,7 +143,7 @@ function buildItems(dataset: Dataset, year: Year) {
 
 export function EvolutionSection() {
   const { dataset, year, showValues, setShowValues, compareFrom, compareTo, setCompareFrom, setCompareTo } = useDashboard()
-  const [viewKey, setViewKey] = useState('average')
+  const [viewKey, setViewKey] = useState('seniority')
   const [selection, setSelection] = useState<Record<string, string[]>>({})
   const [forceAllLabels, setForceAllLabels] = useState(false)
 
@@ -148,7 +161,11 @@ export function EvolutionSection() {
   const focusDomain = focusValues.length
     ? { min: Math.min(...focusValues), max: Math.max(...focusValues) }
     : { min: 0, max: 1 }
-  const colorForItem = (item: EvolutionItem) => magnitudeColor(item.valueAtFocus, focusDomain)
+  const colorForItem = (item: EvolutionItem) => {
+    if (item.key === 'media-geral') return '#002366'
+    const index = view.items.findIndex((entry) => entry.key === item.key)
+    return EVOLUTION_PALETTE[index % EVOLUTION_PALETTE.length]
+  }
   const chartSeries = useMemo(
     () =>
       selectedItems.map((item) => ({
@@ -186,19 +203,14 @@ export function EvolutionSection() {
     [selectedItems, compareFrom, compareTo],
   )
 
-  const comparisonDomain = useMemo(() => {
-    const values = comparisonRows.flatMap((row) => [row.from, row.to]).filter((value): value is number => value !== null)
-    return values.length ? { min: Math.min(...values), max: Math.max(...values) } : { min: 0, max: 1 }
-  }, [comparisonRows])
-
   const comparison = useMemo(
     () =>
-      comparisonRows.map((row) => ({
-        ...row,
-        color: magnitudeColor(row.from, comparisonDomain),
-        toColor: magnitudeColor(row.to, comparisonDomain),
-      })),
-    [comparisonRows, comparisonDomain],
+      comparisonRows.map((row) => {
+        const color = colorForItem(view.items.find((item) => item.key === row.key) ?? view.items[0])
+        return { ...row, color, toColor: color }
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [comparisonRows, view.items],
   )
 
   const comparisonTotals = useMemo(() => {
@@ -306,6 +318,8 @@ export function EvolutionSection() {
             height={392}
             participantsByYear={dataset.participantsByYear}
             tooltipTitle={view.label.toLowerCase()}
+            connectNulls
+            extendEdges
           />
 
         </Panel>
@@ -404,12 +418,10 @@ export function EvolutionSection() {
           title="Tabela de valores por ano"
           subtitle="Todos os valores do recorte, com crescimento total e CAGR. CǸlulas sem dado aparecem como tra\xE7\xE3o."
           note="A tabela cobre todos os itens da dimens\xE7\xE3o, n\xE3o apenas os ligados no gr\xE1fico."
-          actions={<ColorBar domain={valueDomain} label="Espectro da tabela" />}
         >
           <ValueTable
             rows={tableRows}
             years={dataset.years}
-            domain={valueDomain}
             unit={view.items[0]?.unit ?? 'currency'}
             focusYear={year}
             growthLabel={`Crescimento ${dataset.earliestYear}→${dataset.latestYear}`}
